@@ -891,15 +891,16 @@
         }
 
         // ============================================================
-        // CARREGAR PERFIL (SUPABASE DIRETO)
+        // CARREGAR PERFIL (VIA API)
         // ============================================================
         async function carregarPerfilAPI() {
             try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/alunos?select=*&codigo=eq.${alunoCodigo}`, {
+                const response = await fetch('/api/perfil', {
+                    method: 'POST',
                     headers: {
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-                    }
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ codigo: alunoCodigo })
                 });
 
                 if (!response.ok) {
@@ -907,55 +908,79 @@
                 }
 
                 const data = await response.json();
-                
-                if (data && data.length > 0) {
-                    const aluno = data[0];
+
+                if (data.success && data.aluno) {
+                    const aluno = data.aluno;
                     
+                    // Atualizar variáveis
                     alunoNome = aluno.nome || alunoNome;
                     alunoEmail = aluno.email || alunoEmail;
                     alunoTipo = aluno.tipo || alunoTipo;
                     acessoVideos = aluno.acesso_videos || false;
 
+                    // Atualizar localStorage
                     localStorage.setItem('aluno_nome', alunoNome);
                     localStorage.setItem('aluno_email', alunoEmail);
                     localStorage.setItem('aluno_tipo', alunoTipo);
                     localStorage.setItem('acesso_videos', acessoVideos ? 'true' : 'false');
 
                     // Preencher campos do perfil
-                    document.getElementById('perfilNome').value = alunoNome;
-                    document.getElementById('perfilEmail').value = alunoEmail || '';
-                    document.getElementById('perfilCodigo').textContent = alunoCodigo;
-                    document.getElementById('perfilTipo').textContent = alunoTipo === 'admin' ? 'Administrador' : 'Aluno';
-                    
+                    const nomeInput = document.getElementById('perfilNome');
+                    if (nomeInput) nomeInput.value = alunoNome;
+
+                    const emailInput = document.getElementById('perfilEmail');
+                    if (emailInput) emailInput.value = alunoEmail || '';
+
+                    const codigoEl = document.getElementById('perfilCodigo');
+                    if (codigoEl) codigoEl.textContent = alunoCodigo;
+
+                    const tipoEl = document.getElementById('perfilTipo');
+                    if (tipoEl) tipoEl.textContent = alunoTipo === 'admin' ? 'Administrador' : 'Aluno';
+
                     const acessoEl = document.getElementById('perfilAcessoVideos');
-                    acessoEl.textContent = acessoVideos ? '✅ Liberado' : '🔒 Bloqueado';
-                    acessoEl.style.color = acessoVideos ? '#2ed573' : '#ff4757';
-
-                    document.getElementById('nomeUsuario').textContent = alunoNome;
-
-                    const statusBadge = document.getElementById('statusAcesso');
-                    if (acessoVideos) {
-                        statusBadge.textContent = '✅ Vídeos liberados';
-                        statusBadge.style.background = 'rgba(46, 213, 115, 0.2)';
-                        statusBadge.style.color = '#2ed573';
-                    } else {
-                        statusBadge.textContent = '🔒 Acesso restrito';
-                        statusBadge.style.background = 'rgba(255, 71, 87, 0.2)';
-                        statusBadge.style.color = '#ff4757';
+                    if (acessoEl) {
+                        acessoEl.textContent = acessoVideos ? '✅ Liberado' : '🔒 Bloqueado';
+                        acessoEl.style.color = acessoVideos ? '#2ed573' : '#ff4757';
                     }
 
-                    document.getElementById('linkAdmin').style.display = alunoTipo === 'admin' ? 'inline-block' : 'none';
+                    // Atualizar navbar
+                    const nomeUsuario = document.getElementById('nomeUsuario');
+                    if (nomeUsuario) nomeUsuario.textContent = alunoNome;
 
+                    const statusBadge = document.getElementById('statusAcesso');
+                    if (statusBadge) {
+                        if (acessoVideos) {
+                            statusBadge.textContent = '✅ Vídeos liberados';
+                            statusBadge.style.background = 'rgba(46, 213, 115, 0.2)';
+                            statusBadge.style.color = '#2ed573';
+                        } else {
+                            statusBadge.textContent = '🔒 Acesso restrito';
+                            statusBadge.style.background = 'rgba(255, 71, 87, 0.2)';
+                            statusBadge.style.color = '#ff4757';
+                        }
+                    }
+
+                    // Mostrar link admin
+                    const linkAdmin = document.getElementById('linkAdmin');
+                    if (linkAdmin) {
+                        linkAdmin.style.display = alunoTipo === 'admin' ? 'inline-block' : 'none';
+                    }
+
+                    // Renderizar aulas
                     renderizarAulas();
+
+                    // Carregar avaliação
                     await carregarAvaliacao();
 
                     return true;
                 } else {
-                    throw new Error('Aluno não encontrado');
+                    throw new Error(data.message || 'Dados do perfil incompletos');
                 }
             } catch (error) {
                 console.error('Erro ao carregar perfil:', error);
                 mostrarToast('Erro ao carregar dados do perfil.', 'error');
+                
+                // Fallback: usar dados do localStorage
                 acessoVideos = localStorage.getItem('acesso_videos') === 'true';
                 document.getElementById('nomeUsuario').textContent = localStorage.getItem('aluno_nome') || 'Aluno';
                 return false;
@@ -963,7 +988,7 @@
         }
 
         // ============================================================
-        // ATUALIZAR NOME
+        // ATUALIZAR NOME (VIA API)
         // ============================================================
         async function atualizarNome() {
             const novoNome = document.getElementById('perfilNome').value.trim();
@@ -974,32 +999,45 @@
             }
 
             try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/alunos?codigo=eq.${alunoCodigo}`, {
-                    method: 'PATCH',
+                const response = await fetch('/api/perfil', {
+                    method: 'PUT',
                     headers: {
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ nome: novoNome })
+                    body: JSON.stringify({
+                        codigo: alunoCodigo,
+                        nome: novoNome
+                    })
                 });
 
-                if (!response.ok) throw new Error('Erro ao atualizar nome');
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Erro ${response.status}: ${errorText}`);
+                }
 
-                localStorage.setItem('aluno_nome', novoNome);
-                alunoNome = novoNome;
-                document.getElementById('nomeUsuario').textContent = novoNome;
-                document.getElementById('perfilNome').value = novoNome;
-
-                mostrarToast('✅ Nome atualizado com sucesso!', 'success');
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Atualizar localStorage
+                    localStorage.setItem('aluno_nome', novoNome);
+                    alunoNome = novoNome;
+                    
+                    // Atualizar interface
+                    document.getElementById('nomeUsuario').textContent = novoNome;
+                    document.getElementById('perfilNome').value = novoNome;
+                    
+                    mostrarToast('✅ Nome atualizado com sucesso!', 'success');
+                } else {
+                    throw new Error(data.message || 'Erro ao atualizar nome');
+                }
             } catch (error) {
                 console.error('Erro ao atualizar nome:', error);
-                mostrarToast('❌ Erro ao atualizar nome.', 'error');
+                mostrarToast('❌ Erro ao atualizar nome: ' + error.message, 'error');
             }
         }
 
         // ============================================================
-        // ATUALIZAR EMAIL
+        // ATUALIZAR EMAIL (VIA API)
         // ============================================================
         async function atualizarEmail() {
             const novoEmail = document.getElementById('perfilEmail').value.trim();
@@ -1010,31 +1048,44 @@
             }
 
             try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/alunos?codigo=eq.${alunoCodigo}`, {
-                    method: 'PATCH',
+                const response = await fetch('/api/perfil', {
+                    method: 'PUT',
                     headers: {
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ email: novoEmail })
+                    body: JSON.stringify({
+                        codigo: alunoCodigo,
+                        email: novoEmail
+                    })
                 });
 
-                if (!response.ok) throw new Error('Erro ao atualizar email');
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Erro ${response.status}: ${errorText}`);
+                }
 
-                localStorage.setItem('aluno_email', novoEmail);
-                alunoEmail = novoEmail;
-                document.getElementById('perfilEmail').value = novoEmail;
-
-                mostrarToast('✅ Email atualizado com sucesso!', 'success');
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Atualizar localStorage
+                    localStorage.setItem('aluno_email', novoEmail);
+                    alunoEmail = novoEmail;
+                    
+                    // Atualizar interface
+                    document.getElementById('perfilEmail').value = novoEmail;
+                    
+                    mostrarToast('✅ Email atualizado com sucesso!', 'success');
+                } else {
+                    throw new Error(data.message || 'Erro ao atualizar email');
+                }
             } catch (error) {
                 console.error('Erro ao atualizar email:', error);
-                mostrarToast('❌ Erro ao atualizar email.', 'error');
+                mostrarToast('❌ Erro ao atualizar email: ' + error.message, 'error');
             }
         }
 
         // ============================================================
-        // ALTERAR SENHA
+        // ALTERAR SENHA (VIA API)
         // ============================================================
         async function alterarSenha() {
             const novaSenha = document.getElementById('novaSenha').value;
@@ -1056,25 +1107,36 @@
             }
 
             try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/alunos?codigo=eq.${alunoCodigo}`, {
-                    method: 'PATCH',
+                const response = await fetch('/api/perfil', {
+                    method: 'PUT',
                     headers: {
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ senha: novaSenha })
+                    body: JSON.stringify({
+                        codigo: alunoCodigo,
+                        senha: novaSenha
+                    })
                 });
 
-                if (!response.ok) throw new Error('Erro ao alterar senha');
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Erro ${response.status}: ${errorText}`);
+                }
 
-                document.getElementById('novaSenha').value = '';
-                document.getElementById('confirmarSenha').value = '';
-
-                mostrarToast('✅ Senha alterada com sucesso!', 'success');
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Limpar campos
+                    document.getElementById('novaSenha').value = '';
+                    document.getElementById('confirmarSenha').value = '';
+                    
+                    mostrarToast('✅ Senha alterada com sucesso!', 'success');
+                } else {
+                    throw new Error(data.message || 'Erro ao alterar senha');
+                }
             } catch (error) {
                 console.error('Erro ao alterar senha:', error);
-                mostrarToast('❌ Erro ao alterar senha.', 'error');
+                mostrarToast('❌ Erro ao alterar senha: ' + error.message, 'error');
             }
         }
 
