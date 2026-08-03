@@ -221,7 +221,8 @@
                     </div>
                     <div class="input-group" style="margin-bottom: 1rem;">
                         <label style="color: #ccd6f6;">Mensagem</label>
-                        <textarea id="textoMensagem" rows="4" required style="width:100%; padding:0.7rem; border-radius:12px; border:1px solid rgba(0,255,255,0.2); background:rgba(0,0,0,0.3); color:#fff;"></textarea>
+                        <textarea id="textoMensagem" rows="4" required style="width:100%; padding:0.7rem; border-radius:12px; border:1px solid rgba(0,255,255,0.2); background:rgba(0,0,0,0.3); color:#fff;">
+                        </textarea>
                     </div>
                     <button type="submit" class="btn-admin" style="width:100%; padding:0.9rem; font-size:1rem;">
                         <i class="fas fa-paper-plane"></i> Enviar Mensagem
@@ -262,39 +263,43 @@
     </footer>
 
     <script>
-        // ===== CONFIGURAÇÃO =====
         // ============================================================
-        // NOVA API KEY (gerada recentemente)
+        // CONFIGURAÇÃO DO SUPABASE
         // ============================================================
-        const AIRTABLE_API_KEY = 'patloZyM85GuTS7M3.96c145c74c66f5c59c4b76ce7f155cea323b2be423218f200e1c211243b74ba8';
-        const AIRTABLE_BASE_ID = 'appn3hZXXFPlSsHzy';
-        const TABLE_NAME = 'Alunos';
+        const SUPABASE_URL = 'https://ybbrzvvuqmuzwogtodyu.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InliYnJ6dnZ1cW11endvZ3RvZHl1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3NTU2NDYsImV4cCI6MjEwMTMzMTY0Nn0.aofXE-Mnb4jCGyNlk7lJJOoZzqCETqE9M75GEeXtips';
 
-        // ===== FUNÇÕES API =====
-        async function apiAirtable(method, endpoint, body = null) {
-            const url = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${endpoint}`;
-            const options = {
-                method: method,
-                headers: {
-                    'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
-                    'Content-Type': 'application/json',
-                }
+        // Função para fazer requisições à API do Supabase
+        async function supabaseRequest(endpoint, options = {}) {
+            const url = `${SUPABASE_URL}/rest/v1/${endpoint}`;
+            const headers = {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json',
             };
-            if (body) options.body = JSON.stringify(body);
-            const response = await fetch(url, options);
+
+            const response = await fetch(url, {
+                ...options,
+                headers: { ...headers, ...options.headers },
+            });
+
+            if (!response.ok) {
+                const error = await response.text();
+                throw new Error(`Erro na requisição: ${response.status} - ${error}`);
+            }
+
             return response.json();
         }
 
         // ===== ESTATÍSTICAS =====
         async function carregarEstatisticas() {
             try {
-                const data = await apiAirtable('GET', TABLE_NAME);
-                const alunos = data.records || [];
+                const alunos = await supabaseRequest('alunos?select=*');
                 const total = alunos.length;
-                const ativos = alunos.filter(a => a.fields.Status === 'Ativo').length;
-                const avaliacoes = alunos.filter(a => a.fields.Avaliacao).map(a => Number(a.fields.Avaliacao));
-                const media = avaliacoes.length > 0 ? (avaliacoes.reduce((a,b) => a+b, 0) / avaliacoes.length).toFixed(1) : '0.0';
-                const pedidos = alunos.filter(a => a.fields.Nome_Pendente || a.fields.Senha_Pendente).length;
+                const ativos = alunos.filter(a => a.status === 'Ativo').length;
+                const avaliacoes = alunos.filter(a => a.avaliacao !== null && a.avaliacao !== undefined).map(a => Number(a.avaliacao));
+                const media = avaliacoes.length > 0 ? (avaliacoes.reduce((a, b) => a + b, 0) / avaliacoes.length).toFixed(1) : '0.0';
+                const pedidos = alunos.filter(a => a.nome_pendente || a.senha_pendente).length;
 
                 document.getElementById('totalAlunos').textContent = total;
                 document.getElementById('alunosAtivos').textContent = ativos;
@@ -303,52 +308,53 @@
 
                 // Últimos acessos
                 const acessos = alunos
-                    .filter(a => a.fields.Ultimo_Login)
-                    .sort((a,b) => new Date(b.fields.Ultimo_Login) - new Date(a.fields.Ultimo_Login))
+                    .filter(a => a.ultimo_login)
+                    .sort((a, b) => new Date(b.ultimo_login) - new Date(a.ultimo_login))
                     .slice(0, 5);
+
                 const container = document.getElementById('ultimosAcessos');
                 if (acessos.length === 0) {
                     container.innerHTML = '<p style="color:#8892b0;">Nenhum acesso recente.</p>';
                 } else {
-                    container.innerHTML = acessos.map(a => 
+                    container.innerHTML = acessos.map(a =>
                         `<div style="padding:0.5rem 0; border-bottom:1px solid rgba(255,255,255,0.05);">
-                            <span style="color:#0ff;">${a.fields.Nome}</span>
-                            <span style="color:#8892b0; font-size:0.8rem;"> - ${new Date(a.fields.Ultimo_Login).toLocaleString()}</span>
+                            <span style="color:#0ff;">${a.nome}</span>
+                            <span style="color:#8892b0; font-size:0.8rem;"> - ${new Date(a.ultimo_login).toLocaleString()}</span>
                         </div>`
                     ).join('');
                 }
             } catch (e) {
                 console.error('Erro ao carregar estatísticas:', e);
+                document.getElementById('totalAlunos').textContent = 'Erro';
             }
         }
 
         // ===== LISTA DE ALUNOS =====
         async function carregarAlunos() {
             try {
-                const data = await apiAirtable('GET', TABLE_NAME);
-                const alunos = data.records || [];
+                const alunos = await supabaseRequest('alunos?select=*&order=id.asc');
                 const tbody = document.getElementById('corpoTabelaAlunos');
                 if (alunos.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#8892b0;">Nenhum aluno cadastrado.</td></tr>';
                     return;
                 }
-                tbody.innerHTML = alunos.map(a => {
-                    const fields = a.fields;
-                    return `<tr>
-                        <td><span style="color:#0ff;">${fields.Código || '-'}</span></td>
-                        <td>${fields.Nome || '-'}</td>
-                        <td>${fields.Email || '-'}</td>
-                        <td><span style="color:${fields.Status === 'Ativo' ? '#2ed573' : '#ff4757'};">${fields.Status || 'Inativo'}</span></td>
-                        <td>${fields.Acesso_Videos ? '✅' : '❌'}</td>
+                tbody.innerHTML = alunos.map(a =>
+                    `<tr>
+                        <td><span style="color:#0ff;">${a.codigo || '-'}</span></td>
+                        <td>${a.nome || '-'}</td>
+                        <td>${a.email || '-'}</td>
+                        <td><span style="color:${a.status === 'Ativo' ? '#2ed573' : '#ff4757'};">${a.status || 'Inativo'}</span></td>
+                        <td>${a.acesso_videos ? '✅' : '❌'}</td>
                         <td>
                             <button class="btn-admin btn-sucesso" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="entrarComoAluno('${a.id}')"><i class="fas fa-eye"></i></button>
                             <button class="btn-admin" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="editarAluno('${a.id}')"><i class="fas fa-edit"></i></button>
-                            <button class="btn-admin btn-perigo" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="toggleBloqueio('${a.id}', '${fields.Status}')"><i class="fas fa-${fields.Status === 'Ativo' ? 'lock' : 'unlock'}"></i></button>
+                            <button class="btn-admin btn-perigo" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="toggleBloqueio('${a.id}', '${a.status}')"><i class="fas fa-${a.status === 'Ativo' ? 'lock' : 'unlock'}"></i></button>
                         </td>
-                    </tr>`;
-                }).join('');
+                    </tr>`
+                ).join('');
             } catch (e) {
                 console.error('Erro ao carregar alunos:', e);
+                document.getElementById('corpoTabelaAlunos').innerHTML = '<tr><td colspan="6" style="text-align:center; color:#ff4757;">Erro ao carregar alunos.</td></tr>';
             }
         }
 
@@ -357,7 +363,10 @@
             const novoStatus = statusAtual === 'Ativo' ? 'Bloqueado' : 'Ativo';
             if (!confirm(`Tem certeza que deseja ${novoStatus === 'Bloqueado' ? 'BLOQUEAR' : 'DESBLOQUEAR'} este aluno?`)) return;
             try {
-                await apiAirtable('PATCH', `${TABLE_NAME}/${id}`, { fields: { Status: novoStatus } });
+                await supabaseRequest(`alunos?id=eq.${id}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ status: novoStatus })
+                });
                 carregarAlunos();
                 carregarEstatisticas();
             } catch (e) {
@@ -384,26 +393,33 @@
             const senha = document.getElementById('novaSenha').value.trim() || '123456';
             const msg = document.getElementById('mensagemAdicionar');
 
+            if (!nome || !codigo) {
+                msg.innerHTML = '<span style="color:#ff4757;">❌ Nome e código são obrigatórios.</span>';
+                return;
+            }
+
             try {
-                const result = await apiAirtable('POST', TABLE_NAME, {
-                    fields: {
-                        Nome: nome,
-                        Email: email,
-                        Código: codigo,
-                        Senha: senha,
-                        Tipo: 'aluno',
-                        Status: 'Ativo',
-                        Acesso_Videos: true,
-                        Mostrar_Codigo: true
-                    }
+                const result = await supabaseRequest('alunos', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        nome: nome,
+                        email: email,
+                        codigo: codigo,
+                        senha: senha,
+                        tipo: 'aluno',
+                        status: 'Ativo',
+                        acesso_videos: true,
+                        mostrar_codigo: true
+                    })
                 });
-                if (result.records) {
+
+                if (result && result.length > 0) {
                     msg.innerHTML = `<span style="color:#2ed573;">✅ Aluno adicionado com sucesso! Código: <strong>${codigo}</strong> | Senha: <strong>${senha}</strong></span>`;
                     document.getElementById('formAdicionarAluno').reset();
                     carregarAlunos();
                     carregarEstatisticas();
                 } else {
-                    msg.innerHTML = `<span style="color:#ff4757;">❌ Erro ao adicionar aluno.</span>`;
+                    msg.innerHTML = '<span style="color:#ff4757;">❌ Erro ao adicionar aluno.</span>';
                 }
             } catch (e) {
                 msg.innerHTML = `<span style="color:#ff4757;">❌ Erro: ${e.message}</span>`;
@@ -424,11 +440,10 @@
 
         async function carregarAlunosSelect() {
             try {
-                const data = await apiAirtable('GET', TABLE_NAME);
-                const alunos = data.records || [];
+                const alunos = await supabaseRequest('alunos?select=id,nome,email&tipo=eq.aluno');
                 const select = document.getElementById('alunoSelecionado');
-                select.innerHTML = alunos.filter(a => a.fields.Tipo === 'aluno').map(a => 
-                    `<option value="${a.id}">${a.fields.Nome} (${a.fields.Email})</option>`
+                select.innerHTML = alunos.map(a =>
+                    `<option value="${a.id}">${a.nome} (${a.email})</option>`
                 ).join('');
             } catch (e) {
                 console.error(e);
@@ -441,18 +456,25 @@
             const texto = document.getElementById('textoMensagem').value.trim();
             const msg = document.getElementById('mensagemEnvio');
 
-            if (!texto) { msg.innerHTML = '<span style="color:#ff4757;">Por favor, escreva uma mensagem.</span>'; return; }
+            if (!texto) {
+                msg.innerHTML = '<span style="color:#ff4757;">Por favor, escreva uma mensagem.</span>';
+                return;
+            }
 
             let link = 'https://api.whatsapp.com/send?phone=244926261011&text=' + encodeURIComponent(texto);
             if (tipo === 'individual') {
                 const alunoId = document.getElementById('alunoSelecionado').value;
-                if (!alunoId) { msg.innerHTML = '<span style="color:#ff4757;">Selecione um aluno.</span>'; return; }
+                if (!alunoId) {
+                    msg.innerHTML = '<span style="color:#ff4757;">Selecione um aluno.</span>';
+                    return;
+                }
                 try {
-                    const data = await apiAirtable('GET', `${TABLE_NAME}/${alunoId}`);
-                    const aluno = data.fields;
-                    link = 'https://api.whatsapp.com/send?phone=244926261011&text=' + encodeURIComponent(
-                        `Olá ${aluno.Nome}, mensagem do EXCEL AO: ${texto}`
-                    );
+                    const aluno = await supabaseRequest(`alunos?id=eq.${alunoId}&select=nome`);
+                    if (aluno && aluno.length > 0) {
+                        link = 'https://api.whatsapp.com/send?phone=244926261011&text=' + encodeURIComponent(
+                            `Olá ${aluno[0].nome}, mensagem do EXCEL AO: ${texto}`
+                        );
+                    }
                 } catch (e) {
                     msg.innerHTML = '<span style="color:#ff4757;">Erro ao carregar dados do aluno.</span>';
                     return;
@@ -465,23 +487,21 @@
         // ===== PEDIDOS PENDENTES =====
         async function carregarPedidos() {
             try {
-                const data = await apiAirtable('GET', TABLE_NAME);
-                const alunos = data.records || [];
-                const pedidos = alunos.filter(a => a.fields.Nome_Pendente || a.fields.Senha_Pendente);
+                const alunos = await supabaseRequest('alunos?select=*');
+                const pedidos = alunos.filter(a => a.nome_pendente || a.senha_pendente);
                 const container = document.getElementById('listaPedidos');
                 if (pedidos.length === 0) {
                     container.innerHTML = '<p style="color:#2ed573;">✅ Nenhum pedido pendente.</p>';
                     return;
                 }
                 container.innerHTML = pedidos.map(a => {
-                    const f = a.fields;
                     let pedido = '';
-                    if (f.Nome_Pendente) pedido += `Alterar nome para: <strong>${f.Nome_Pendente}</strong> `;
-                    if (f.Senha_Pendente) pedido += `Alterar senha para: <strong>${f.Senha_Pendente}</strong> `;
+                    if (a.nome_pendente) pedido += `Alterar nome para: <strong>${a.nome_pendente}</strong> `;
+                    if (a.senha_pendente) pedido += `Alterar senha para: <strong>${a.senha_pendente}</strong> `;
                     return `<div style="padding:1rem; background:rgba(0,0,0,0.3); border-radius:12px; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
-                        <div><span style="color:#0ff;">${f.Nome}</span> - ${pedido}</div>
+                        <div><span style="color:#0ff;">${a.nome}</span> - ${pedido}</div>
                         <div>
-                            <button class="btn-admin btn-sucesso" style="padding:0.2rem 0.8rem; font-size:0.7rem;" onclick="aprovarPedido('${a.id}')">✅ Aprovar</button>
+                            <button class="btn-admin btn-sucesso" style="padding:0.2rem 0.8rem; font-size:0.7rem;" onclick="aprovarPedido('${a.id}', '${a.nome_pendente || ''}', '${a.senha_pendente || ''}')">✅ Aprovar</button>
                             <button class="btn-admin btn-perigo" style="padding:0.2rem 0.8rem; font-size:0.7rem;" onclick="recusarPedido('${a.id}')">❌ Recusar</button>
                         </div>
                     </div>`;
@@ -491,14 +511,15 @@
             }
         }
 
-        async function aprovarPedido(id) {
+        async function aprovarPedido(id, novoNome, novaSenha) {
             try {
-                const data = await apiAirtable('GET', `${TABLE_NAME}/${id}`);
-                const fields = data.fields;
                 const updates = {};
-                if (fields.Nome_Pendente) { updates.Nome = fields.Nome_Pendente; updates.Nome_Pendente = null; }
-                if (fields.Senha_Pendente) { updates.Senha = fields.Senha_Pendente; updates.Senha_Pendente = null; }
-                await apiAirtable('PATCH', `${TABLE_NAME}/${id}`, { fields: updates });
+                if (novoNome) { updates.nome = novoNome; updates.nome_pendente = null; }
+                if (novaSenha) { updates.senha = novaSenha; updates.senha_pendente = null; }
+                await supabaseRequest(`alunos?id=eq.${id}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify(updates)
+                });
                 carregarPedidos();
                 carregarAlunos();
                 carregarEstatisticas();
@@ -510,7 +531,10 @@
 
         async function recusarPedido(id) {
             try {
-                await apiAirtable('PATCH', `${TABLE_NAME}/${id}`, { fields: { Nome_Pendente: null, Senha_Pendente: null } });
+                await supabaseRequest(`alunos?id=eq.${id}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ nome_pendente: null, senha_pendente: null })
+                });
                 carregarPedidos();
             } catch (e) {
                 alert('Erro ao recusar pedido.');
@@ -521,20 +545,19 @@
         // ===== AVALIAÇÕES =====
         async function carregarAvaliacoes() {
             try {
-                const data = await apiAirtable('GET', TABLE_NAME);
-                const alunos = data.records || [];
-                const avaliacoes = alunos.filter(a => a.fields.Avaliacao);
+                const alunos = await supabaseRequest('alunos?select=*');
+                const avaliacoes = alunos.filter(a => a.avaliacao !== null && a.avaliacao !== undefined);
                 const container = document.getElementById('listaAvaliacoes');
                 if (avaliacoes.length === 0) {
                     container.innerHTML = '<p style="color:#8892b0;">Ainda não há avaliações.</p>';
                     return;
                 }
                 container.innerHTML = avaliacoes.map(a => {
-                    const stars = '⭐'.repeat(Math.round(Number(a.fields.Avaliacao)));
+                    const stars = '⭐'.repeat(Math.round(Number(a.avaliacao)));
                     return `<div style="padding:0.8rem; background:rgba(0,0,0,0.3); border-radius:12px; margin-bottom:0.5rem;">
-                        <span style="color:#0ff;">${a.fields.Nome}</span>
-                        <span style="margin-left:1rem;">${stars} (${a.fields.Avaliacao}/5)</span>
-                        <span style="color:#8892b0; font-size:0.8rem; margin-left:1rem;">${a.fields.Avaliacao_Data ? new Date(a.fields.Avaliacao_Data).toLocaleDateString() : ''}</span>
+                        <span style="color:#0ff;">${a.nome}</span>
+                        <span style="margin-left:1rem;">${stars} (${a.avaliacao}/5)</span>
+                        <span style="color:#8892b0; font-size:0.8rem; margin-left:1rem;">${a.avaliacao_data ? new Date(a.avaliacao_data).toLocaleDateString() : ''}</span>
                     </div>`;
                 }).join('');
             } catch (e) {
