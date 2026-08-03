@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensagem Enviada - Excel AO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #01526b, #4e003d);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1rem;
+        }
+        .card {
+            background: rgba(20,20,40,0.6);
+            backdrop-filter: blur(12px);
+            padding: 3rem;
+            border-radius: 30px;
+            border: 1px solid rgba(0,255,255,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+        .icon { 
+            font-size: 4rem; 
+            color: #0ff; 
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+        p { color: #ccc; margin-bottom: 1.5rem; }
+        .btn {
+            display: inline-block;
+            background: #0ff;
+            color: #000;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0,255,255,0.5);
+        }
+        .links {
+            margin-top: 1.5rem;
+        }
+        .links a {
+            color: #0ff;
+            text-decoration: none;
+            margin: 0 0.8rem;
+            font-size: 0.9rem;
+        }
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="icon"><i class="fas fa-check-circle"></i></div>
+        <h1>Mensagem Enviada! ✅</h1>
+        <p>A sua mensagem foi enviada com sucesso para a nossa equipa. Responderemos o mais breve possível.</p>
+        <a href="https://excelao.edgeone.dev" class="btn">
+            <i class="fas fa-arrow-left"></i> Voltar ao início
+        </a>
+        <div class="links">
+            <a href="https://excelao.edgeone.dev/sobre.html">Sobre Nós</a>
+            <a href="https://excelao.edgeone.dev/contato.html">Contacto</a>
+        </div>
+    </div>
+</body>
+</html>

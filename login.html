@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login · Excel Ao</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a0f;
+            padding: 1.5rem;
+        }
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .bg-animation svg { width: 100%; height: 100%; }
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: 100%; max-width: 420px;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 48px;
+            padding: 2.8rem 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8);
+        }
+        .logo-area { text-align: center; margin-bottom: 2.2rem; }
+        .logo-area .icon {
+            display: inline-flex;
+            align-items: center; justify-content: center;
+            width: 70px; height: 70px;
+            border-radius: 24px;
+            background: rgba(0, 255, 255, 0.08);
+            font-size: 2.2rem;
+            color: #0ff;
+            margin-bottom: 0.75rem;
+        }
+        .logo-area h1 { font-size: 1.6rem; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+        .logo-area h1 span { color: #0ff; }
+        .logo-area p { color: #8892b0; font-size: 0.85rem; margin-top: 0.2rem; }
+        .input-group { margin-bottom: 1.2rem; }
+        .input-group label { display: block; color: #ccd6f6; font-size: 0.8rem; font-weight: 500; margin-bottom: 0.3rem; }
+        .input-group .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 0 1rem;
+            transition: 0.3s ease;
+        }
+        .input-group .input-wrapper:focus-within {
+            border-color: rgba(0, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .input-group .input-wrapper i { color: #495670; font-size: 1rem; margin-right: 0.75rem; }
+        .input-group .input-wrapper input {
+            width: 100%;
+            padding: 0.9rem 0;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        .input-group .input-wrapper input::placeholder { color: #495670; font-weight: 300; }
+        .btn-entrar {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #0ff, #00ccdd);
+            border: none;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #0a0a0f;
+            cursor: pointer;
+            transition: 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-top: 0.5rem;
+        }
+        .btn-entrar:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(0, 255, 255, 0.15); }
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0 1.5rem;
+            color: #495670;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .divider hr { flex: 1; border: none; height: 1px; background: rgba(255, 255, 255, 0.06); }
+        .btn-whatsapp {
+            width: 100%;
+            padding: 0.9rem;
+            background: #25d366;
+            border: none;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+        .btn-whatsapp:hover { background: #1ebe5a; transform: scale(1.02); box-shadow: 0 8px 25px rgba(37, 211, 102, 0.2); }
+        .extra-link { text-align: center; margin-top: 1.2rem; }
+        .extra-link a { color: #8892b0; font-size: 0.8rem; text-decoration: none; transition: 0.3s ease; }
+        .extra-link a:hover { color: #0ff; }
+        .mensagem-erro {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 0.8rem;
+            display: none;
+        }
+        .mensagem-erro.visible { display: block; }
+        @media (max-width: 480px) {
+            .login-card { padding: 2rem 1.25rem; border-radius: 32px; }
+            .logo-area h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animação SVG (ondas) -->
+    <div class="bg-animation">
+        <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#0ff" stop-opacity="0.06" />
+                    <stop offset="100%" stop-color="#0a0a0f" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="grad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#00ff88" stop-opacity="0.04" />
+                    <stop offset="100%" stop-color="#0a0a0f" stop-opacity="0" />
+                </linearGradient>
+                <filter id="glow">
+                    <feGaussianBlur stdDeviation="4" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+            </defs>
+            <rect width="100%" height="100%" fill="#0f0f1a" />
+            <rect width="100%" height="100%" fill="url(#grad1)" />
+            <rect width="100%" height="100%" fill="url(#grad2)" />
+            <g filter="url(#glow)">
+                <circle cx="100" cy="120" r="2.5" fill="#0ff" opacity="0.5">
+                    <animate attributeName="cy" from="120" to="100" dur="5s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" from="0.5" to="0.1" dur="5s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="250" cy="300" r="3" fill="#00ff88" opacity="0.3">
+                    <animate attributeName="cy" from="300" to="280" dur="6s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" from="0.3" to="0.05" dur="6s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="500" cy="80" r="2" fill="#0ff" opacity="0.4">
+                    <animate attributeName="cy" from="80" to="60" dur="4.5s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" from="0.4" to="0.1" dur="4.5s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="650" cy="400" r="3.5" fill="#0ff" opacity="0.35">
+                    <animate attributeName="cy" from="400" to="380" dur="5.5s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" from="0.35" to="0.05" dur="5.5s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="400" cy="500" r="2.5" fill="#00ff88" opacity="0.25">
+                    <animate attributeName="cy" from="500" to="480" dur="4s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" from="0.25" to="0.05" dur="4s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="700" cy="200" r="2" fill="#0ff" opacity="0.3">
+                    <animate attributeName="cx" from="700" to="720" dur="7s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" from="0.3" to="0.05" dur="7s" repeatCount="indefinite" />
+                </circle>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Card de Login -->
+    <div class="login-card">
+
+        <div class="logo-area">
+            <div class="icon"><i class="fas fa-chart-simple"></i></div>
+            <h1>Excel <span>Ao</span></h1>
+            <p>Insira o seu código de acesso</p>
+        </div>
+
+        <!-- Formulário de Login -->
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="codigo">Código de Acesso</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-key"></i>
+                    <input type="text" id="codigo" name="codigo" placeholder="Ex: EXCEL-2024-001" required />
+                </div>
+            </div>
+
+            <button type="submit" class="btn-entrar">
+                <i class="fas fa-arrow-right-to-bracket"></i> Entrar
+            </button>
+
+            <div id="mensagemErro" class="mensagem-erro">
+                <i class="fas fa-exclamation-circle"></i> 
+            </div>
+        </form>
+
+        <!-- Divisor -->
+        <div class="divider">
+            <hr />
+            <span>Novo por aqui?</span>
+            <hr />
+        </div>
+
+        <!-- Botão WhatsApp -->
+        <a href="https://api.whatsapp.com/send?phone=244926261011&text=Ol%C3%A1%20formador%20Agostinho%2C%20quero%20comprar%20o%20acesso%20%C3%A0s%20aulas%20ilimitadas%20de%20Excel%20da%20Plataforma%20Excel%20Ao%2C%20confirmo%20que%20vou%20gastar%202000%20KZ%20para%20adquiri%20e%20pode%20mandar%20seus%20dados%20para%20o%20pagamento.%20Se%20mandei%20essa%20mensagem%20%C3%A9%20porque%20aceito%20comprar." target="_blank" style="text-decoration: none;">
+            <button class="btn-whatsapp">
+                <i class="fab fa-whatsapp"></i> Adquirir Acesso
+            </button>
+        </a>
+
+        <div class="extra-link">
+            <a href="#"><i class="fas fa-shield-alt" style="margin-right: 0.3rem;"></i> Dados seguros</a>
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const codigo = document.getElementById('codigo').value.trim();
+            const msgErro = document.getElementById('mensagemErro');
+            
+            // ============================================================
+            // NOVA API KEY (gerada recentemente)
+            // ============================================================
+            const AIRTABLE_API_KEY = 'patloZyM85GuTS7M3.96c145c74c66f5c59c4b76ce7f155cea323b2be423218f200e1c211243b74ba8';
+            const AIRTABLE_BASE_ID = 'appn3hZXXFPlSsHzy';
+            const TABLE_NAME = 'Alunos';
+            
+            if (!codigo) {
+                msgErro.innerHTML = '⚠️ Por favor, insira o seu código de acesso.';
+                msgErro.classList.add('visible');
+                return;
+            }
+            
+            try {
+                msgErro.innerHTML = '⏳ Verificando código...';
+                msgErro.style.color = '#0ff';
+                msgErro.classList.add('visible');
+                
+                const url = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${TABLE_NAME}?filterByFormula={Código}="${codigo}"`;
+                console.log('🔍 A consultar o Airtable...');
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${AIRTABLE_API_KEY}`
+                    }
+                });
+                
+                console.log('📡 Resposta do Airtable:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP: ${response.status} - ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('📦 Dados recebidos:', data);
+                
+                const records = data.records || [];
+                
+                if (records.length === 0) {
+                    msgErro.innerHTML = '❌ Código inválido. Verifique e tente novamente.';
+                    msgErro.style.color = '#ff6b6b';
+                    return;
+                }
+                
+                const aluno = records[0].fields;
+                console.log('👤 Aluno encontrado:', aluno);
+                
+                if (aluno.Status !== 'Ativo') {
+                    msgErro.innerHTML = '🔒 Conta bloqueada. Contacte o administrador.';
+                    msgErro.style.color = '#ff6b6b';
+                    return;
+                }
+                
+                try {
+                    await fetch(`https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${TABLE_NAME}/${records[0].id}`, {
+                        method: 'PATCH',
+                        headers: {
+                            'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            fields: {
+                                Ultimo_Login: new Date().toISOString(),
+                                Total_Logins: (aluno.Total_Logins || 0) + 1
+                            }
+                        })
+                    });
+                    console.log('✅ Login atualizado no Airtable');
+                } catch (e) {
+                    console.warn('⚠️ Não foi possível atualizar o login:', e);
+                }
+                
+                localStorage.setItem('aluno_codigo', codigo);
+                localStorage.setItem('aluno_nome', aluno.Nome || 'Aluno');
+                localStorage.setItem('aluno_tipo', aluno.Tipo || 'aluno');
+                localStorage.setItem('aluno_email', aluno.Email || '');
+                localStorage.setItem('aluno_id', records[0].id);
+                
+                console.log('🔑 Sessão guardada. Redirecionando...');
+                
+                if (aluno.Tipo === 'admin') {
+                    window.location.href = '/admin.html';
+                } else {
+                    window.location.href = '/index.html';
+                }
+                
+            } catch (error) {
+                console.error('💥 ERRO:', error);
+                msgErro.innerHTML = `❌ Erro: ${error.message}`;
+                msgErro.style.color = '#ff6b6b';
+                msgErro.classList.add('visible');
+            }
+        });
+    </script>
+
+</body>
+</html>

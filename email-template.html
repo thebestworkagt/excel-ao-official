@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Inter', Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 20px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #01526b, #4e003d); padding: 20px; border-radius: 15px 15px 0 0; text-align: center; color: white; margin: -30px -30px 20px -30px; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .header p { margin: 5px 0 0; opacity: 0.8; }
+        .info-item { background: #f8f9fa; padding: 12px 15px; border-radius: 10px; margin-bottom: 8px; border-left: 4px solid #0ff; }
+        .info-item strong { color: #01526b; display: inline-block; min-width: 100px; text-transform: uppercase; }
+        .info-item .value { color: #333; }
+        .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #888; border-top: 1px solid #eee; padding-top: 15px; }
+        .badge { display: inline-block; background: #0ff; color: #000; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📩 Nova Mensagem do Site</h1>
+            <p>Excel AO - Transformando dados em conhecimento</p>
+        </div>
+        
+        <p><strong>👤 Quem enviou:</strong></p>
+        <div class="info-item">
+            <strong>NOME:</strong> <span class="value">{Nome}</span>
+        </div>
+        <div class="info-item">
+            <strong>E-MAIL:</strong> <span class="value"><a href="mailto:{email}">{Email}</a></span>
+        </div>
+        <div class="info-item">
+            <strong>ASSUNTO:</strong> <span class="value">{Assunto}</span>
+        </div>
+        
+        <p style="margin-top: 20px;"><strong>💬 MENSAGEM:</strong></p>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; color: #333; margin-bottom: 10px; white-space: pre-wrap;">
+            {Mensagem}
+        </div>
+        
+        <div style="text-align: center; margin-top: 15px;">
+            <span class="badge">📱 Responder via WhatsApp</span>
+        </div>
+        
+        <div class="footer">
+            <p>Enviado automaticamente pelo site <a href="https://excelao.edgeone.dev">excelao</a></p>
+            <p>📍 Zaire, Angola • 📧 suport.excelao@gmail.com</p>
+        </div>
+    </div>
+</body>
+</html>

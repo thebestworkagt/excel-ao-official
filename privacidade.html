@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Política de Privacidade - Excel AO</title>
+
+    <!-- FAVICON -->
+    <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="logo.png">
+    
+    <style>
+        /* ========== MESMO ESTILO DO INDEX ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #01526b, #4e003d);
+            color: #ffffff;
+            line-height: 1.7;
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: background 0.6s ease, box-shadow 0.6s ease;
+        }
+
+        body.aba-privacidade {
+            background: radial-gradient(circle at 20% 30%, #1a3a4a, #2d1b3e);
+        }
+
+        .glass-nav {
+            background: rgba(10, 10, 20, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 1rem;
+            transition: background 0.6s ease, border-color 0.6s ease;
+        }
+
+        body.aba-privacidade .glass-nav {
+            border-bottom-color: rgba(100, 200, 255, 0.4);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            height: 45px;
+            width: auto;
+            display: block;
+        }
+
+        .logo a {
+            display: block;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links a {
+            color: rgb(255, 255, 255);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            display: inline-block;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+            color: #0ff;
+        }
+
+        .container {
+            padding: 3rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: rgba(20, 20, 40, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 3rem;
+            border: 1px solid rgba(0,255,255,0.3);
+            margin: 2rem auto;
+            transition: border-color 0.6s ease;
+        }
+
+        body.aba-privacidade .glass-card {
+            border-color: rgba(100, 200, 255, 0.4);
+        }
+
+        .glitch-text {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .neon {
+            color: #0ff;
+            text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+            animation: pulse 2s infinite;
+            transition: color 0.6s ease, text-shadow 0.6s ease;
+        }
+
+        body.aba-privacidade .neon {
+            color: #6cf;
+            text-shadow: 0 0 10px #6cf, 0 0 20px #6cf;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px #0ff; }
+            50% { text-shadow: 0 0 25px #0ff, 0 0 35px cyan; }
+            100% { text-shadow: 0 0 10px #0ff; }
+        }
+
+        .ultima-atualizacao {
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .privacy-section {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            border-left: 3px solid #0ff;
+            transition: all 0.4s ease;
+        }
+
+        body.aba-privacidade .privacy-section {
+            border-left-color: #6cf;
+        }
+
+        .privacy-section:hover {
+            border-left-color: #00ff78;
+            background: rgba(0,0,0,0.4);
+        }
+
+        .privacy-section h2 {
+            color: #0ff;
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            transition: color 0.6s ease;
+        }
+
+        body.aba-privacidade .privacy-section h2 {
+            color: #6cf;
+        }
+
+        .privacy-section h3 {
+            color: #00ff78;
+            font-size: 1.05rem;
+            margin: 1rem 0 0.5rem 0;
+        }
+
+        .privacy-section p, .privacy-section li {
+            color: #ddd;
+            font-size: 0.98rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .privacy-section ul {
+            padding-left: 2rem;
+            margin: 0.5rem 0;
+        }
+
+        .privacy-section li {
+            margin-bottom: 0.3rem;
+        }
+
+        .privacy-section a {
+            color: #0ff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        body.aba-privacidade .privacy-section a {
+            color: #6cf;
+        }
+
+        .privacy-section a:hover {
+            color: #00ff78;
+            text-decoration: underline;
+        }
+
+        .btn-voltar {
+            display: inline-block;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+
+        body.aba-privacidade .btn-voltar {
+            border-color: #6cf;
+            color: #6cf;
+        }
+
+        .btn-voltar:hover {
+            background: #0ff;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        body.aba-privacidade .btn-voltar:hover {
+            background: #6cf;
+            color: #000;
+        }
+
+        .footer-futuristic {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid rgba(0,255,255,0.2);
+            margin-top: 3rem;
+            transition: border-color 0.6s ease;
+        }
+
+        body.aba-privacidade .footer-futuristic {
+            border-top-color: rgba(100, 200, 255, 0.3);
+        }
+
+        .footer-futuristic .social-icons {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-futuristic .whatsapp-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(37, 211, 102, 0.15);
+            border: 1px solid #25D366;
+            color: #25D366;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-futuristic .whatsapp-link:hover {
+            background: #25D366;
+            color: #000;
+            box-shadow: 0 0 15px #25D366;
+            transform: scale(1.05);
+        }
+
+        .profile-image {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .gradient-border {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #0ff, #00ff78, #0ff);
+            padding: 3px;
+            display: inline-block;
+        }
+
+        body.aba-privacidade .gradient-border {
+            background: linear-gradient(45deg, #6cf, #48f, #6cf);
+        }
+
+        .gradient-border img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .fab-menu, .fab-panel {
+            display: none;
+        }
+
+        .fab-menu {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: #0ff;
+            color: #000;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            border: none;
+        }
+
+        .fab-menu:hover {
+            transform: scale(1.1);
+            background: #00ffcc;
+        }
+
+        .fab-panel {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 999;
+            border: 1px solid #0ff;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        .fab-panel a {
+            color: #fff;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 12px;
+            transition: 0.3s;
+            font-size: 1rem;
+            display: block;
+        }
+
+        .fab-panel a:hover, .fab-panel a.active {
+            background: #0ff;
+            color: #000;
+        }
+
+        .footer-links {
+            margin: 1rem 0;
+        }
+
+        .footer-links a {
+            color: #0ff;
+            text-decoration: none;
+            margin: 0 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: #00ff78;
+            text-decoration: underline;
+        }
+
+        /* ===== ANIMAÇÃO DE TRANSIÇÃO ===== */
+        .tab-content {
+            display: none;
+            animation: fadeInTab 0.5s ease forwards;
+        }
+
+        .tab-content.active-tab {
+            display: block;
+        }
+
+        @keyframes fadeInTab {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .glass-nav .nav-links {
+                display: flex !important;
+                flex-wrap: wrap;
+                gap: 0.3rem;
+                width: 100%;
+                justify-content: center;
+                padding: 0.5rem 0;
+                max-height: 120px;
+                overflow-y: auto;
+            }
+
+            .nav-links a {
+                font-size: 0.7rem;
+                padding: 0.3rem 0.6rem;
+                white-space: nowrap;
+            }
+
+            .fab-menu, .fab-panel {
+                display: none !important;
+            }
+
+            .glitch-text {
+                font-size: 1.8rem;
+            }
+            .container {
+                padding: 2rem 1rem;
+            }
+            .glass-card {
+                padding: 1.5rem;
+            }
+            .privacy-section {
+                padding: 1rem;
+            }
+            .privacy-section ul {
+                padding-left: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .glitch-text {
+                font-size: 1.5rem;
+            }
+            .glass-card {
+                padding: 1rem;
+            }
+            .privacy-section h2 {
+                font-size: 1.1rem;
+            }
+            .nav-links a {
+                font-size: 0.6rem;
+                padding: 0.2rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== NAVEGAÇÃO ========== -->
+    <nav class="glass-nav">
+        <div class="logo">
+            <a href="index.html">
+                <img src="logo.png" alt="Excel Ao">
+            </a>
+        </div>
+        <div class="nav-links">
+            <a href="index.html#menu"><i class="fas fa-th-large"></i> Menu</a>
+            <a href="sobre.html"><i class="fas fa-user-astronaut"></i> Sobre</a>
+            <a href="index.html#artigos"><i class="fas fa-newspaper"></i> Artigos</a>
+            <a href="index.html#materiais"><i class="fas fa-download"></i> Materiais</a>
+            <a href="index.html#depoimentos"><i class="fas fa-comment-dots"></i> Depoimentos</a>
+            <a href="index.html#loja"><i class="fas fa-store"></i> Loja</a>
+            <a href="index.html#apoiar"><i class="fas fa-hand-sparkles"></i> Apoiar</a>
+        </div>
+    </nav>
+
+    
+
+    <!-- ========== CONTEÚDO PRINCIPAL ========== -->
+    <main class="container">
+        <div class="glass-card">
+            <h1 class="glitch-text">Política de <span class="neon">Privacidade</span></h1>
+            <p class="ultima-atualizacao"><i class="fas fa-clock"></i> Última atualização: Julho de 2026</p>
+
+            <p style="color: #ccc; text-align: center; margin-bottom: 2rem; font-size: 1.05rem;">
+                No <strong>Excel Ao</strong> (acessível em <a href="https://excelao.edgeone.dev" style="color: #0ff;">https://excelao.edgeone.dev</a>), 
+                levamos a sua privacidade a sério. Esta política descreve como coletamos, usamos, armazenamos e protegemos as suas informações.
+            </p>
+
+            <!-- SEÇÃO 1 -->
+            <div class="privacy-section">
+                <h2>1. Informações que Coletamos</h2>
+                
+                <h3>1.1. Informações Fornecidas por Si</h3>
+                <ul>
+                    <li><strong>Dados de contacto:</strong> Nome, endereço de e-mail e número de WhatsApp, quando preenche formulários de contacto, se inscreve na nossa newsletter ou entra em contacto connosco.</li>
+                    <li><strong>Comentários e mensagens:</strong> Conteúdo que você envia através de formulários, comentários ou redes sociais.</li>
+                </ul>
+
+                <h3>1.2. Informações Coletadas Automaticamente</h3>
+                <ul>
+                    <li><strong>Cookies e tecnologias similares:</strong> Utilizamos cookies para melhorar a sua experiência de navegação, armazenar preferências e analisar o tráfego do site. Pode desativar os cookies nas configurações do seu navegador.</li>
+                    <li><strong>Dados de navegação:</strong> Endereço IP, tipo de navegador, páginas visitadas, tempo de permanência e outras estatísticas de uso, por meio de ferramentas como o Google Analytics.</li>
+                </ul>
+            </div>
+
+            <!-- SEÇÃO 2 -->
+            <div class="privacy-section">
+                <h2>2. Como Usamos as Suas Informações</h2>
+                <p>Utilizamos os dados coletados para:</p>
+                <ul>
+                    <li><strong>Fornecer e melhorar os nossos serviços:</strong> Para garantir que tenha a melhor experiência possível ao aprender Excel no nosso site.</li>
+                    <li><strong>Responder a dúvidas e solicitações:</strong> Quando entra em contacto connosco, usamos as suas informações para responder às suas perguntas.</li>
+                    <li><strong>Enviar novidades e materiais:</strong> Com o seu consentimento, podemos enviar e-mails com dicas, novos conteúdos e ofertas.</li>
+                    <li><strong>Analisar o uso do site:</strong> Para entender como os visitantes interagem com o nosso conteúdo e melhorar continuamente o site.</li>
+                </ul>
+            </div>
+
+            <!-- SEÇÃO 3 -->
+            <div class="privacy-section">
+                <h2>3. Cookies</h2>
+                <p>Cookies são pequenos ficheiros de texto armazenados no seu dispositivo. Utilizamos cookies para:</p>
+                <ul>
+                    <li>Lembrar as suas preferências e configurações.</li>
+                    <li>Entender como navega no nosso site.</li>
+                    <li>Exibir anúncios relevantes (caso implementemos o Google AdSense no futuro).</li>
+                </ul>
+                <p style="margin-top: 0.5rem;">Pode gerenciar as configurações de cookies diretamente no seu navegador. No entanto, a desativação de alguns cookies pode afetar a funcionalidade do site.</p>
+            </div>
+
+            <!-- SEÇÃO 4 -->
+            <div class="privacy-section">
+                <h2>4. Partilha de Informações com Terceiros</h2>
+                <p>Não vendemos, alugamos ou trocamos os seus dados pessoais com terceiros. No entanto, podemos partilhar dados com:</p>
+                <ul>
+                    <li><strong>Provedores de serviços:</strong> Como plataformas de e-mail marketing (para envio de newsletters) e ferramentas de análise (como Google Analytics). Esses provedores têm as suas próprias políticas de privacidade.</li>
+                    <li><strong>Google AdSense (futuro):</strong> Caso sejamos aprovados no programa, o Google poderá usar cookies para exibir anúncios personalizados com base nas suas visitas anteriores ao nosso site e a outros sites da web.</li>
+                </ul>
+            </div>
+
+            <!-- SEÇÃO 5 -->
+            <div class="privacy-section">
+                <h2>5. Segurança dos Dados</h2>
+                <p>Adotamos medidas de segurança para proteger as suas informações pessoais contra acesso não autorizado, alteração ou destruição. Isso inclui o uso de conexão HTTPS (segura) e a manutenção de sistemas atualizados.</p>
+            </div>
+
+            <!-- SEÇÃO 6 -->
+            <div class="privacy-section">
+                <h2>6. Links para Sites Externos</h2>
+                <p>O nosso site pode conter links para outros sites. Esta política de privacidade aplica-se apenas ao <strong>Excel Ao</strong>, e não somos responsáveis pelas práticas de privacidade de terceiros. Recomendamos que leia as políticas de privacidade de cada site que visitar.</p>
+            </div>
+
+            <!-- SEÇÃO 7 -->
+            <div class="privacy-section">
+                <h2>7. Os Seus Direitos</h2>
+                <p>Você tem o direito de:</p>
+                <ul>
+                    <li><strong>Aceder aos seus dados:</strong> Solicitar uma cópia dos dados pessoais que armazenamos sobre si.</li>
+                    <li><strong>Corrigir dados incorretos:</strong> Pedir a correção de informações pessoais imprecisas.</li>
+                    <li><strong>Solicitar a exclusão:</strong> Pedir que removamos os seus dados pessoais, exceto quando houver obrigação legal de os manter.</li>
+                    <li><strong>Cancelar o consentimento:</strong> Se tiver dado consentimento para o uso dos seus dados (por exemplo, para receber newsletters), pode revogá-lo a qualquer momento.</li>
+                </ul>
+                <p style="margin-top: 0.5rem;">Para exercer esses direitos, entre em contacto connosco através da nossa <a href="contato.html">página de contacto</a>.</p>
+            </div>
+
+            <!-- SEÇÃO 8 -->
+            <div class="privacy-section">
+                <h2>8. Privacidade de Menores</h2>
+                <p>O nosso site não se destina a menores de 13 anos. Não coletamos intencionalmente informações de crianças menores de 13 anos. Se acredita que fornecemos dados de uma criança, entre em contacto para que possamos removê-los.</p>
+            </div>
+
+            <!-- SEÇÃO 9 -->
+            <div class="privacy-section">
+                <h2>9. Alterações nesta Política</h2>
+                <p>Reservamo-nos o direito de atualizar esta política de privacidade periodicamente. Quaisquer alterações serão publicadas nesta página, com a data de atualização. Recomendamos que reveja esta política regularmente.</p>
+            </div>
+
+            <!-- SEÇÃO 10 -->
+            <div class="privacy-section">
+                <h2>10. Consentimento</h2>
+                <p>Ao usar o nosso site, consente com a nossa política de privacidade e concorda com os seus termos.</p>
+            </div>
+
+            <!-- ========== SEÇÃO 11 - ALTERADA ========== -->
+            <div class="privacy-section">
+                <h2>11. Como Entrar em Contacto</h2>
+                <p>Se tiver dúvidas sobre esta política de privacidade ou sobre como tratamos os seus dados, entre em contacto:</p>
+                <ul>
+                    <li><strong>E-mail:</strong> <a href="contato.html">suport.excelao@gmail.com</a> (clique para aceder ao formulário de contacto)</li>
+                    <li><strong>WhatsApp:</strong> <a href="https://wa.me/244926261011" target="_blank">+244 926 261 011</a></li>
+                </ul>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="index.html" class="btn-voltar">
+                    <i class="fas fa-arrow-left"></i> Voltar para a página inicial
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========== RODAPÉ ========== -->
+    <footer class="footer-futuristic">
+        <p><i class="fas fa-copyright"></i> <span class="neon">EXCEL</span>AO - Transformando dados em conhecimento</p>
+        <div class="footer-links">
+            <a href="sobre.html">Sobre Nós</a>
+            <a href="contato.html">Contacto</a>
+            <a href="privacidade.html">Política de Privacidade</a>
+        </div>
+        <div class="social-icons">
+            <a href="https://wa.me/244926261011" target="_blank" class="whatsapp-link" rel="noopener noreferrer">
+                <i class="fab fa-whatsapp"></i>WhatsApp
+            </a>
+        </div>
+        <div class="profile-image">
+            <div class="gradient-border">
+                <img src="Agostinho Agt.jpg" alt="Professor Agostinho">
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== SCRIPTS ========== -->
+    <script src="https://kit.fontawesome.com/9a0e12d523.js" crossorigin="anonymous"></script>
+    <script>
+        // ===== ATIVAÇÃO DA ABA PRIVACIDADE =====
+        document.body.classList.add('aba-privacidade');
+
+        // ===== SCROLL PARA O TOPO =====
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 100);
+        });
+
+        // ===== FAB MENU - DESATIVADO NO MOBILE =====
+        const fabMenu = document.getElementById('fabMenu');
+        const fabPanel = document.getElementById('fabPanel');
+
+        if (fabMenu && fabPanel) {
+            fabMenu.addEventListener('click', function() {
+                if (fabPanel.style.display === 'flex') {
+                    fabPanel.style.display = 'none';
+                } else {
+                    fabPanel.style.display = 'flex';
+                }
+            });
+
+            fabPanel.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', function() {
+                    fabPanel.style.display = 'none';
+                });
+            });
+        }
+
+        // ===== EFEITO DE FADE-IN =====
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = "1";
+                    entry.target.style.transform = "translateY(0)";
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.privacy-section').forEach(el => {
+            el.style.opacity = "0";
+            el.style.transform = "translateY(30px)";
+            el.style.transition = "all 0.5s ease";
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

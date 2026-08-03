@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Admin · EXCEL AO</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ===== ===== ===== ===== ESTILOS ===== ===== ===== ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #01526b, #4e003d);
+            color: #ffffff;
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background 0.6s ease, box-shadow 0.6s ease;
+        }
+        .glass-nav {
+            background: rgba(10, 10, 20, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 1rem;
+            transition: background 0.6s ease, border-color 0.6s ease;
+        }
+        .logo { display: flex; align-items: center; }
+        .logo img { height: 45px; width: auto; display: block; }
+        .nav-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+        .nav-links a {
+            color: #fff; text-decoration: none; font-weight: 500; transition: all 0.3s ease;
+            padding: 0.5rem 1rem; border-radius: 30px; cursor: pointer; display: inline-block;
+            font-size: 0.9rem; white-space: nowrap;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+            color: #0ff;
+        }
+        .container { padding: 2rem 5%; min-height: 60vh; }
+
+        /* Cards e grelhas */
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem; margin-top: 2rem; }
+        .card-admin {
+            background: rgba(0, 238, 255, 0.05); backdrop-filter: blur(8px); border-radius: 20px;
+            padding: 1.5rem; border: 2px solid rgb(0, 255, 115); transition: all 0.4s ease;
+            animation: fadeInUp 0.5s; scroll-margin-top: 80px;
+        }
+        .card-admin:hover { transform: translateY(-5px); border-color: #0ff; box-shadow: 0 0 30px rgba(0, 255, 255, 0.3); }
+        .card-admin h3 { color: #0ff; margin-bottom: 0.5rem; }
+
+        .btn-admin {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+            background: rgba(0, 255, 255, 0.1); border: 1px solid #0ff; color: #0ff;
+            padding: 0.4rem 1.2rem; border-radius: 40px; text-decoration: none; font-weight: 600;
+            font-size: 0.8rem; transition: all 0.3s ease; cursor: pointer;
+        }
+        .btn-admin:hover { background: #0ff; color: #000; box-shadow: 0 0 20px rgba(0, 255, 255, 0.6); transform: translateY(-2px); }
+
+        .btn-perigo { border-color: #ff4757; color: #ff4757; }
+        .btn-perigo:hover { background: #ff4757; color: #fff; box-shadow: 0 0 20px rgba(255, 71, 87, 0.6); }
+
+        .btn-sucesso { border-color: #2ed573; color: #2ed573; }
+        .btn-sucesso:hover { background: #2ed573; color: #000; box-shadow: 0 0 20px rgba(46, 213, 115, 0.6); }
+
+        .tabela-alunos { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+        .tabela-alunos th { text-align: left; color: #0ff; padding: 0.75rem 0.5rem; border-bottom: 1px solid rgba(0, 255, 255, 0.2); }
+        .tabela-alunos td { padding: 0.75rem 0.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .tabela-alunos tr:hover { background: rgba(0, 255, 255, 0.05); }
+
+        .estatisticas-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .estatistica-card {
+            background: rgba(0, 0, 0, 0.4); border-radius: 16px; padding: 1.5rem; text-align: center;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+        .estatistica-card .numero { font-size: 2.5rem; font-weight: 800; color: #0ff; }
+        .estatistica-card .label { color: #8892b0; font-size: 0.8rem; margin-top: 0.2rem; }
+
+        .footer-futuristic {
+            text-align: center; padding: 2rem; border-top: 1px solid rgba(0,255,255,0.2); margin-top: 3rem;
+        }
+        .profile-image { display: flex; justify-content: center; margin-top: 1.5rem; }
+        .gradient-border {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: linear-gradient(45deg, rgb(255, 0, 179), #ffee00, rgb(255, 0, 0));
+            padding: 1.5px; display: inline-block;
+        }
+        .gradient-border img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tab-content { display: none; animation: fadeInUp 0.5s ease forwards; }
+        .tab-content.active-tab { display: block; }
+
+        @media (max-width: 768px) {
+            .grid-cards { grid-template-columns: 1fr; }
+            .tabela-alunos { font-size: 0.7rem; }
+            .tabela-alunos th, .tabela-alunos td { padding: 0.4rem 0.3rem; }
+            .glass-nav { flex-direction: column; align-items: center; padding: 0.5rem 1rem; }
+            .nav-links a { font-size: 0.7rem; padding: 0.3rem 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="glass-nav">
+        <div class="logo"><img src="logo.png" alt="Excel Ao"></div>
+        <div class="nav-links">
+            <a data-tab="admin-dashboard" class="active"><i class="fas fa-home"></i> Dashboard</a>
+            <a data-tab="admin-alunos"><i class="fas fa-users"></i> Alunos</a>
+            <a data-tab="admin-adicionar"><i class="fas fa-user-plus"></i> Adicionar</a>
+            <a data-tab="admin-mensagens"><i class="fas fa-envelope"></i> Mensagens</a>
+            <a data-tab="admin-pedidos"><i class="fas fa-clock"></i> Pedidos</a>
+            <a data-tab="admin-avaliacoes"><i class="fas fa-star"></i> Avaliações</a>
+            <a href="login.html" style="color: #ff6b6b;"><i class="fas fa-sign-out-alt"></i> Sair</a>
+        </div>
+    </nav>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="admin-dashboard" class="tab-content active-tab">
+        <main class="container">
+            <h2 style="color: #0ff;"><i class="fas fa-chart-pie"></i> Dashboard</h2>
+            <div class="estatisticas-grid" id="estatisticas">
+                <div class="estatistica-card"><div class="numero" id="totalAlunos">0</div><div class="label">Total de Alunos</div></div>
+                <div class="estatistica-card"><div class="numero" id="alunosAtivos">0</div><div class="label">Alunos Ativos</div></div>
+                <div class="estatistica-card"><div class="numero" id="avaliacaoMedia">0.0</div><div class="label">⭐ Avaliação Média</div></div>
+                <div class="estatistica-card"><div class="numero" id="pedidosPendentes">0</div><div class="label">Pedidos Pendentes</div></div>
+            </div>
+            <div style="margin-top: 2rem;">
+                <h3 style="color: #0ff;"><i class="fas fa-users"></i> Últimos Acessos</h3>
+                <div id="ultimosAcessos" style="margin-top: 1rem; color: #ccc;"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== ALUNOS ===== -->
+    <div id="admin-alunos" class="tab-content">
+        <main class="container">
+            <h2 style="color: #0ff;"><i class="fas fa-users"></i> Gestão de Alunos</h2>
+            <div style="overflow-x: auto;">
+                <table class="tabela-alunos" id="tabelaAlunos">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nome</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Vídeos</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoTabelaAlunos">
+                        <tr><td colspan="6" style="text-align:center; color:#8892b0;">Carregando alunos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== ADICIONAR ALUNO ===== -->
+    <div id="admin-adicionar" class="tab-content">
+        <main class="container">
+            <h2 style="color: #0ff;"><i class="fas fa-user-plus"></i> Adicionar Novo Aluno</h2>
+            <div style="max-width: 500px; margin-top: 1.5rem;">
+                <form id="formAdicionarAluno">
+                    <div class="input-group" style="margin-bottom: 1rem;">
+                        <label style="color: #ccd6f6;">Nome</label>
+                        <input type="text" id="novoNome" required style="width:100%; padding:0.7rem; border-radius:12px; border:1px solid rgba(0,255,255,0.2); background:rgba(0,0,0,0.3); color:#fff;">
+                    </div>
+                    <div class="input-group" style="margin-bottom: 1rem;">
+                        <label style="color: #ccd6f6;">Email</label>
+                        <input type="email" id="novoEmail" required style="width:100%; padding:0.7rem; border-radius:12px; border:1px solid rgba(0,255,255,0.2); background:rgba(0,0,0,0.3); color:#fff;">
+                    </div>
+                    <div class="input-group" style="margin-bottom: 1rem;">
+                        <label style="color: #ccd6f6;">Código de Acesso</label>
+                        <input type="text" id="novoCodigo" placeholder="Deixe em branco para gerar automaticamente" style="width:100%; padding:0.7rem; border-radius:12px; border:1px solid rgba(0,255,255,0.2); background:rgba(0,0,0,0.3); color:#fff;">
+                    </div>
+                    <div class="input-group" style="margin-bottom: 1rem;">
+                        <label style="color: #ccd6f6;">Senha</label>
+                        <input type="text" id="novaSenha" placeholder="Deixe em branco para gerar automaticamente" style="width:100%; padding:0.7rem; border-radius:12px; border:1px solid rgba(0,255,255,0.2); background:rgba(0,0,0,0.3); color:#fff;">
+                    </div>
+                    <button type="submit" class="btn-admin btn-sucesso" style="width:100%; padding:0.9rem; font-size:1rem;">
+                        <i class="fas fa-plus"></i> Adicionar Aluno
+                    </button>
+                </form>
+                <div id="mensagemAdicionar" style="margin-top:1rem; text-align:center;"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== MENSAGENS ===== -->
+    <div id="admin-mensagens" class="tab-content">
+        <main class="container">
+            <h2 style="color: #0ff;"><i class="fas fa-envelope"></i> Enviar Mensagem</h2>
+            <div style="max-width: 500px; margin-top: 1.5rem;">
+                <form id="formMensagem">
+                    <div class="input-group" style="margin-bottom: 1rem;">
+                        <label style="color: #ccd6f6;">Tipo</label>
+                        <select id="tipoMensagem" style="width:100%; padding:0.7rem; border-radius:12px; border:1px solid rgba(0,255,255,0.2); background:rgba(0,0,0,0.3); color:#fff;">
+                            <option value="geral">Mensagem Geral (todos os alunos)</option>
+                            <option value="individual">Mensagem Individual</option>
+                        </select>
+                    </div>
+                    <div class="input-group" style="margin-bottom: 1rem;" id="grupoAlunoIndividual" style="display:none;">
+                        <label style="color: #ccd6f6;">Selecionar Aluno</label>
+                        <select id="alunoSelecionado" style="width:100%; padding:0.7rem; border-radius:12px; border:1px solid rgba(0,255,255,0.2); background:rgba(0,0,0,0.3); color:#fff;">
+                            <option value="">Carregando alunos...</option>
+                        </select>
+                    </div>
+                    <div class="input-group" style="margin-bottom: 1rem;">
+                        <label style="color: #ccd6f6;">Mensagem</label>
+                        <textarea id="textoMensagem" rows="4" required style="width:100%; padding:0.7rem; border-radius:12px; border:1px solid rgba(0,255,255,0.2); background:rgba(0,0,0,0.3); color:#fff;"></textarea>
+                    </div>
+                    <button type="submit" class="btn-admin" style="width:100%; padding:0.9rem; font-size:1rem;">
+                        <i class="fas fa-paper-plane"></i> Enviar Mensagem
+                    </button>
+                </form>
+                <div id="mensagemEnvio" style="margin-top:1rem; text-align:center;"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== PEDIDOS PENDENTES ===== -->
+    <div id="admin-pedidos" class="tab-content">
+        <main class="container">
+            <h2 style="color: #0ff;"><i class="fas fa-clock"></i> Pedidos Pendentes</h2>
+            <div id="listaPedidos" style="margin-top: 1.5rem;">
+                <p style="color: #8892b0;">A carregar pedidos...</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== AVALIAÇÕES ===== -->
+    <div id="admin-avaliacoes" class="tab-content">
+        <main class="container">
+            <h2 style="color: #0ff;"><i class="fas fa-star"></i> Avaliações dos Alunos</h2>
+            <div id="listaAvaliacoes" style="margin-top: 1.5rem;">
+                <p style="color: #8892b0;">A carregar avaliações...</p>
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer-futuristic">
+        <p><i class="fas fa-copyright"></i> <span style="color:#0ff;">EXCEL</span>AO - Painel de Administração</p>
+        <div class="profile-image">
+            <div class="gradient-border">
+                <img src="Agostinho Agt.jpg" alt="Professor Agostinho">
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ===== CONFIGURAÇÃO =====
+        // ============================================================
+        // NOVA API KEY (gerada recentemente)
+        // ============================================================
+        const AIRTABLE_API_KEY = 'patloZyM85GuTS7M3.96c145c74c66f5c59c4b76ce7f155cea323b2be423218f200e1c211243b74ba8';
+        const AIRTABLE_BASE_ID = 'appn3hZXXFPlSsHzy';
+        const TABLE_NAME = 'Alunos';
+
+        // ===== FUNÇÕES API =====
+        async function apiAirtable(method, endpoint, body = null) {
+            const url = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${endpoint}`;
+            const options = {
+                method: method,
+                headers: {
+                    'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
+                    'Content-Type': 'application/json',
+                }
+            };
+            if (body) options.body = JSON.stringify(body);
+            const response = await fetch(url, options);
+            return response.json();
+        }
+
+        // ===== ESTATÍSTICAS =====
+        async function carregarEstatisticas() {
+            try {
+                const data = await apiAirtable('GET', TABLE_NAME);
+                const alunos = data.records || [];
+                const total = alunos.length;
+                const ativos = alunos.filter(a => a.fields.Status === 'Ativo').length;
+                const avaliacoes = alunos.filter(a => a.fields.Avaliacao).map(a => Number(a.fields.Avaliacao));
+                const media = avaliacoes.length > 0 ? (avaliacoes.reduce((a,b) => a+b, 0) / avaliacoes.length).toFixed(1) : '0.0';
+                const pedidos = alunos.filter(a => a.fields.Nome_Pendente || a.fields.Senha_Pendente).length;
+
+                document.getElementById('totalAlunos').textContent = total;
+                document.getElementById('alunosAtivos').textContent = ativos;
+                document.getElementById('avaliacaoMedia').textContent = media;
+                document.getElementById('pedidosPendentes').textContent = pedidos;
+
+                // Últimos acessos
+                const acessos = alunos
+                    .filter(a => a.fields.Ultimo_Login)
+                    .sort((a,b) => new Date(b.fields.Ultimo_Login) - new Date(a.fields.Ultimo_Login))
+                    .slice(0, 5);
+                const container = document.getElementById('ultimosAcessos');
+                if (acessos.length === 0) {
+                    container.innerHTML = '<p style="color:#8892b0;">Nenhum acesso recente.</p>';
+                } else {
+                    container.innerHTML = acessos.map(a => 
+                        `<div style="padding:0.5rem 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+                            <span style="color:#0ff;">${a.fields.Nome}</span>
+                            <span style="color:#8892b0; font-size:0.8rem;"> - ${new Date(a.fields.Ultimo_Login).toLocaleString()}</span>
+                        </div>`
+                    ).join('');
+                }
+            } catch (e) {
+                console.error('Erro ao carregar estatísticas:', e);
+            }
+        }
+
+        // ===== LISTA DE ALUNOS =====
+        async function carregarAlunos() {
+            try {
+                const data = await apiAirtable('GET', TABLE_NAME);
+                const alunos = data.records || [];
+                const tbody = document.getElementById('corpoTabelaAlunos');
+                if (alunos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#8892b0;">Nenhum aluno cadastrado.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = alunos.map(a => {
+                    const fields = a.fields;
+                    return `<tr>
+                        <td><span style="color:#0ff;">${fields.Código || '-'}</span></td>
+                        <td>${fields.Nome || '-'}</td>
+                        <td>${fields.Email || '-'}</td>
+                        <td><span style="color:${fields.Status === 'Ativo' ? '#2ed573' : '#ff4757'};">${fields.Status || 'Inativo'}</span></td>
+                        <td>${fields.Acesso_Videos ? '✅' : '❌'}</td>
+                        <td>
+                            <button class="btn-admin btn-sucesso" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="entrarComoAluno('${a.id}')"><i class="fas fa-eye"></i></button>
+                            <button class="btn-admin" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="editarAluno('${a.id}')"><i class="fas fa-edit"></i></button>
+                            <button class="btn-admin btn-perigo" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="toggleBloqueio('${a.id}', '${fields.Status}')"><i class="fas fa-${fields.Status === 'Ativo' ? 'lock' : 'unlock'}"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            } catch (e) {
+                console.error('Erro ao carregar alunos:', e);
+            }
+        }
+
+        // ===== FUNÇÕES DE AÇÃO =====
+        async function toggleBloqueio(id, statusAtual) {
+            const novoStatus = statusAtual === 'Ativo' ? 'Bloqueado' : 'Ativo';
+            if (!confirm(`Tem certeza que deseja ${novoStatus === 'Bloqueado' ? 'BLOQUEAR' : 'DESBLOQUEAR'} este aluno?`)) return;
+            try {
+                await apiAirtable('PATCH', `${TABLE_NAME}/${id}`, { fields: { Status: novoStatus } });
+                carregarAlunos();
+                carregarEstatisticas();
+            } catch (e) {
+                alert('Erro ao alterar status.');
+                console.error(e);
+            }
+        }
+
+        function entrarComoAluno(id) {
+            localStorage.setItem('admin_visualizando', id);
+            window.location.href = '/index.html?admin_view=' + id;
+        }
+
+        function editarAluno(id) {
+            alert('Funcionalidade de edição em breve. ID: ' + id);
+        }
+
+        // ===== ADICIONAR ALUNO =====
+        document.getElementById('formAdicionarAluno').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const nome = document.getElementById('novoNome').value.trim();
+            const email = document.getElementById('novoEmail').value.trim();
+            const codigo = document.getElementById('novoCodigo').value.trim() || 'EXCEL-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+            const senha = document.getElementById('novaSenha').value.trim() || '123456';
+            const msg = document.getElementById('mensagemAdicionar');
+
+            try {
+                const result = await apiAirtable('POST', TABLE_NAME, {
+                    fields: {
+                        Nome: nome,
+                        Email: email,
+                        Código: codigo,
+                        Senha: senha,
+                        Tipo: 'aluno',
+                        Status: 'Ativo',
+                        Acesso_Videos: true,
+                        Mostrar_Codigo: true
+                    }
+                });
+                if (result.records) {
+                    msg.innerHTML = `<span style="color:#2ed573;">✅ Aluno adicionado com sucesso! Código: <strong>${codigo}</strong> | Senha: <strong>${senha}</strong></span>`;
+                    document.getElementById('formAdicionarAluno').reset();
+                    carregarAlunos();
+                    carregarEstatisticas();
+                } else {
+                    msg.innerHTML = `<span style="color:#ff4757;">❌ Erro ao adicionar aluno.</span>`;
+                }
+            } catch (e) {
+                msg.innerHTML = `<span style="color:#ff4757;">❌ Erro: ${e.message}</span>`;
+                console.error(e);
+            }
+        });
+
+        // ===== MENSAGENS =====
+        document.getElementById('tipoMensagem').addEventListener('change', function() {
+            const grupo = document.getElementById('grupoAlunoIndividual');
+            if (this.value === 'individual') {
+                grupo.style.display = 'block';
+                carregarAlunosSelect();
+            } else {
+                grupo.style.display = 'none';
+            }
+        });
+
+        async function carregarAlunosSelect() {
+            try {
+                const data = await apiAirtable('GET', TABLE_NAME);
+                const alunos = data.records || [];
+                const select = document.getElementById('alunoSelecionado');
+                select.innerHTML = alunos.filter(a => a.fields.Tipo === 'aluno').map(a => 
+                    `<option value="${a.id}">${a.fields.Nome} (${a.fields.Email})</option>`
+                ).join('');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        document.getElementById('formMensagem').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const tipo = document.getElementById('tipoMensagem').value;
+            const texto = document.getElementById('textoMensagem').value.trim();
+            const msg = document.getElementById('mensagemEnvio');
+
+            if (!texto) { msg.innerHTML = '<span style="color:#ff4757;">Por favor, escreva uma mensagem.</span>'; return; }
+
+            let link = 'https://api.whatsapp.com/send?phone=244926261011&text=' + encodeURIComponent(texto);
+            if (tipo === 'individual') {
+                const alunoId = document.getElementById('alunoSelecionado').value;
+                if (!alunoId) { msg.innerHTML = '<span style="color:#ff4757;">Selecione um aluno.</span>'; return; }
+                try {
+                    const data = await apiAirtable('GET', `${TABLE_NAME}/${alunoId}`);
+                    const aluno = data.fields;
+                    link = 'https://api.whatsapp.com/send?phone=244926261011&text=' + encodeURIComponent(
+                        `Olá ${aluno.Nome}, mensagem do EXCEL AO: ${texto}`
+                    );
+                } catch (e) {
+                    msg.innerHTML = '<span style="color:#ff4757;">Erro ao carregar dados do aluno.</span>';
+                    return;
+                }
+            }
+            window.open(link, '_blank');
+            msg.innerHTML = '<span style="color:#2ed573;">✅ Mensagem preparada! O WhatsApp será aberto.</span>';
+        });
+
+        // ===== PEDIDOS PENDENTES =====
+        async function carregarPedidos() {
+            try {
+                const data = await apiAirtable('GET', TABLE_NAME);
+                const alunos = data.records || [];
+                const pedidos = alunos.filter(a => a.fields.Nome_Pendente || a.fields.Senha_Pendente);
+                const container = document.getElementById('listaPedidos');
+                if (pedidos.length === 0) {
+                    container.innerHTML = '<p style="color:#2ed573;">✅ Nenhum pedido pendente.</p>';
+                    return;
+                }
+                container.innerHTML = pedidos.map(a => {
+                    const f = a.fields;
+                    let pedido = '';
+                    if (f.Nome_Pendente) pedido += `Alterar nome para: <strong>${f.Nome_Pendente}</strong> `;
+                    if (f.Senha_Pendente) pedido += `Alterar senha para: <strong>${f.Senha_Pendente}</strong> `;
+                    return `<div style="padding:1rem; background:rgba(0,0,0,0.3); border-radius:12px; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                        <div><span style="color:#0ff;">${f.Nome}</span> - ${pedido}</div>
+                        <div>
+                            <button class="btn-admin btn-sucesso" style="padding:0.2rem 0.8rem; font-size:0.7rem;" onclick="aprovarPedido('${a.id}')">✅ Aprovar</button>
+                            <button class="btn-admin btn-perigo" style="padding:0.2rem 0.8rem; font-size:0.7rem;" onclick="recusarPedido('${a.id}')">❌ Recusar</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function aprovarPedido(id) {
+            try {
+                const data = await apiAirtable('GET', `${TABLE_NAME}/${id}`);
+                const fields = data.fields;
+                const updates = {};
+                if (fields.Nome_Pendente) { updates.Nome = fields.Nome_Pendente; updates.Nome_Pendente = null; }
+                if (fields.Senha_Pendente) { updates.Senha = fields.Senha_Pendente; updates.Senha_Pendente = null; }
+                await apiAirtable('PATCH', `${TABLE_NAME}/${id}`, { fields: updates });
+                carregarPedidos();
+                carregarAlunos();
+                carregarEstatisticas();
+            } catch (e) {
+                alert('Erro ao aprovar pedido.');
+                console.error(e);
+            }
+        }
+
+        async function recusarPedido(id) {
+            try {
+                await apiAirtable('PATCH', `${TABLE_NAME}/${id}`, { fields: { Nome_Pendente: null, Senha_Pendente: null } });
+                carregarPedidos();
+            } catch (e) {
+                alert('Erro ao recusar pedido.');
+                console.error(e);
+            }
+        }
+
+        // ===== AVALIAÇÕES =====
+        async function carregarAvaliacoes() {
+            try {
+                const data = await apiAirtable('GET', TABLE_NAME);
+                const alunos = data.records || [];
+                const avaliacoes = alunos.filter(a => a.fields.Avaliacao);
+                const container = document.getElementById('listaAvaliacoes');
+                if (avaliacoes.length === 0) {
+                    container.innerHTML = '<p style="color:#8892b0;">Ainda não há avaliações.</p>';
+                    return;
+                }
+                container.innerHTML = avaliacoes.map(a => {
+                    const stars = '⭐'.repeat(Math.round(Number(a.fields.Avaliacao)));
+                    return `<div style="padding:0.8rem; background:rgba(0,0,0,0.3); border-radius:12px; margin-bottom:0.5rem;">
+                        <span style="color:#0ff;">${a.fields.Nome}</span>
+                        <span style="margin-left:1rem;">${stars} (${a.fields.Avaliacao}/5)</span>
+                        <span style="color:#8892b0; font-size:0.8rem; margin-left:1rem;">${a.fields.Avaliacao_Data ? new Date(a.fields.Avaliacao_Data).toLocaleDateString() : ''}</span>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // ===== NAVEGAÇÃO DAS ABAS =====
+        const tabs = document.querySelectorAll('[data-tab]');
+        const contents = {
+            'admin-dashboard': document.getElementById('admin-dashboard'),
+            'admin-alunos': document.getElementById('admin-alunos'),
+            'admin-adicionar': document.getElementById('admin-adicionar'),
+            'admin-mensagens': document.getElementById('admin-mensagens'),
+            'admin-pedidos': document.getElementById('admin-pedidos'),
+            'admin-avaliacoes': document.getElementById('admin-avaliacoes'),
+        };
+
+        function activateTab(tabId) {
+            Object.values(contents).forEach(c => { if (c) c.classList.remove('active-tab'); });
+            if (contents[tabId]) contents[tabId].classList.add('active-tab');
+            tabs.forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+            });
+            if (tabId === 'admin-dashboard') carregarEstatisticas();
+            if (tabId === 'admin-alunos') carregarAlunos();
+            if (tabId === 'admin-pedidos') carregarPedidos();
+            if (tabId === 'admin-avaliacoes') carregarAvaliacoes();
+            if (tabId === 'admin-mensagens') {
+                carregarAlunosSelect();
+                document.getElementById('grupoAlunoIndividual').style.display = 'none';
+            }
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                activateTab(tabId);
+                const newUrl = window.location.origin + '/admin.html?tab=' + tabId;
+                window.history.pushState({ tab: tabId }, '', newUrl);
+            });
+        });
+
+        function abrirTabPorUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const tab = params.get('tab') || 'admin-dashboard';
+            if (contents[tab]) activateTab(tab);
+            else activateTab('admin-dashboard');
+        }
+
+        window.addEventListener('load', abrirTabPorUrl);
+        window.addEventListener('popstate', () => {
+            const params = new URLSearchParams(window.location.search);
+            const tab = params.get('tab') || 'admin-dashboard';
+            if (contents[tab]) activateTab(tab);
+        });
+
+        abrirTabPorUrl();
+    </script>
+
+</body>
+</html>

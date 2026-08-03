@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Contacto - Excel AO</title>
+
+    <!-- FAVICON -->
+    <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="logo.png">
+    
+    <!-- FONT AWESOME - CARREGADO NO HEAD -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        /* ========== ESTILOS GLOBAIS ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 20% 30%, #01526b, #4e003d);
+            color: #ffffff;
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background 0.6s ease;
+        }
+
+        body.aba-contacto {
+            background: radial-gradient(circle at 20% 30%, #1a4a5a, #2d1b3e);
+        }
+
+        /* ========== NAVEGAÇÃO ========== */
+        .glass-nav {
+            background: rgba(10, 10, 20, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 1rem;
+            transition: border-color 0.6s ease;
+        }
+
+        body.aba-contacto .glass-nav {
+            border-bottom-color: rgba(255, 200, 50, 0.4);
+        }
+
+        .logo img {
+            height: 40px;
+            width: auto;
+            display: block;
+        }
+
+        .logo a {
+            display: block;
+        }
+
+        /* ===== MENU SEM ÍCONES ===== */
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.3rem;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+            color: #0ff;
+        }
+
+        /* ========== LAYOUT PRINCIPAL ========== */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            background: rgba(20, 20, 40, 0.5);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 3rem;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            transition: border-color 0.6s ease;
+        }
+
+        body.aba-contacto .contact-wrapper {
+            border-color: rgba(255, 200, 50, 0.3);
+        }
+
+        /* ========== COLUNA ESQUERDA: INFORMAÇÕES ========== */
+        .contact-info-col h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-info-col h1 .neon {
+            color: #0ff;
+            text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+            animation: pulse 2s infinite;
+            transition: color 0.6s ease, text-shadow 0.6s ease;
+        }
+
+        body.aba-contacto .contact-info-col h1 .neon {
+            color: #fc3;
+            text-shadow: 0 0 10px #fc3, 0 0 20px #fc3;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px #0ff; }
+            50% { text-shadow: 0 0 25px #0ff, 0 0 35px cyan; }
+            100% { text-shadow: 0 0 10px #0ff; }
+        }
+
+        .contact-info-col .tagline {
+            font-size: 1.1rem;
+            color: #aaa;
+            margin-bottom: 2.5rem;
+        }
+
+        /* ===== ÍCONES MODERNOS ===== */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .info-icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1.2rem 0.8rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .info-icon-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-3px);
+            border-color: rgba(0, 255, 255, 0.2);
+        }
+
+        .info-icon-item .icon-circle {
+            width: 56px;
+            height: 56px;
+            min-width: 56px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: #0ff;
+            transition: all 0.3s ease;
+            margin-bottom: 0.6rem;
+        }
+
+        body.aba-contacto .info-icon-item .icon-circle {
+            color: #fc3;
+            background: rgba(255, 200, 50, 0.12);
+        }
+
+        .info-icon-item .icon-value {
+            color: #ddd;
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+
+        .info-icon-item .icon-value a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .info-icon-item .icon-value a:hover {
+            color: #0ff;
+        }
+
+        body.aba-contacto .info-icon-item .icon-value a:hover {
+            color: #fc3;
+        }
+
+        /* ===== ÍCONES CLICÁVEIS (E-mail e WhatsApp) ===== */
+        .info-icon-item.clickable {
+            cursor: pointer;
+        }
+
+        .info-icon-item.clickable .icon-circle {
+            transition: all 0.3s ease;
+        }
+
+        .info-icon-item.clickable:hover .icon-circle {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.3);
+        }
+
+        body.aba-contacto .info-icon-item.clickable:hover .icon-circle {
+            box-shadow: 0 0 25px rgba(255, 200, 50, 0.3);
+        }
+
+        /* ===== WHATSAPP: NÚMERO OCULTO ===== */
+        .info-icon-item .icon-value.hidden-number {
+            font-size: 0;
+        }
+
+        .info-icon-item .icon-value.hidden-number a {
+            font-size: 0;
+        }
+
+        .info-icon-item .icon-value.hidden-number .whatsapp-tooltip {
+            font-size: 0.75rem;
+            color: #888;
+            display: block;
+            margin-top: 0.2rem;
+        }
+
+        /* ===== E-MAIL: APENAS ÍCONE ===== */
+        .info-icon-item .icon-value.email-only {
+            font-size: 0;
+        }
+
+        /* ===== REDES SOCIAIS ===== */
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: center;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .social-links a:hover {
+            background: rgba(0, 255, 255, 0.2);
+            color: #0ff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        body.aba-contacto .social-links a:hover {
+            background: rgba(255, 200, 50, 0.2);
+            color: #fc3;
+        }
+
+        /* ========== COLUNA DIREITA: FORMULÁRIO ========== */
+        .contact-form-col h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .contact-form-col .form-sub {
+            color: #aaa;
+            margin-bottom: 2rem;
+        }
+
+        /* ===== FLOATING LABELS ===== */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1.2rem 1.2rem 0.6rem 1.2rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            padding-top: 1.4rem;
+        }
+
+        .form-group .floating-label {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.9rem;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            font-weight: 400;
+        }
+
+        .form-group textarea ~ .floating-label {
+            top: 1rem;
+            transform: none;
+        }
+
+        .form-group input:focus ~ .floating-label,
+        .form-group input:not(:placeholder-shown) ~ .floating-label {
+            top: 0.5rem;
+            transform: none;
+            font-size: 0.65rem;
+            color: #0ff;
+            font-weight: 500;
+        }
+
+        body.aba-contacto .form-group input:focus ~ .floating-label,
+        body.aba-contacto .form-group input:not(:placeholder-shown) ~ .floating-label {
+            color: #fc3;
+        }
+
+        .form-group textarea:focus ~ .floating-label,
+        .form-group textarea:not(:placeholder-shown) ~ .floating-label {
+            top: 0.4rem;
+            font-size: 0.65rem;
+            color: #0ff;
+            font-weight: 500;
+        }
+
+        body.aba-contacto .form-group textarea:focus ~ .floating-label,
+        body.aba-contacto .form-group textarea:not(:placeholder-shown) ~ .floating-label {
+            color: #fc3;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #0ff;
+            box-shadow: 0 0 0 4px rgba(0, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        body.aba-contacto .form-group input:focus,
+        body.aba-contacto .form-group textarea:focus {
+            border-color: #fc3;
+            box-shadow: 0 0 0 4px rgba(255, 200, 50, 0.1);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: transparent;
+        }
+
+        /* ===== BOTÃO ENVIAR ===== */
+        .btn-submit {
+            display: inline-block;
+            padding: 0.9rem 2.5rem;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #0ff, #00ccaa);
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.3);
+            width: 100%;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 255, 255, 0.5);
+        }
+
+        body.aba-contacto .btn-submit {
+            background: linear-gradient(135deg, #fc3, #f90);
+            box-shadow: 0 4px 15px rgba(255, 200, 50, 0.3);
+        }
+
+        body.aba-contacto .btn-submit:hover {
+            box-shadow: 0 8px 25px rgba(255, 200, 50, 0.5);
+        }
+
+        .btn-voltar {
+            display: inline-block;
+            margin-top: 2rem;
+            color: #0ff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-voltar:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+        /* ========== RODAPÉ ========== */
+        .footer-futuristic {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid rgba(0, 255, 255, 0.1);
+            margin-top: 3rem;
+        }
+
+        .footer-futuristic .footer-links a {
+            color: #aaa;
+            text-decoration: none;
+            margin: 0 0.8rem;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-futuristic .footer-links a:hover {
+            color: #0ff;
+        }
+
+        .footer-futuristic .whatsapp-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(37, 211, 102, 0.15);
+            border: 1px solid #25D366;
+            color: #25D366;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .footer-futuristic .whatsapp-link:hover {
+            background: #25D366;
+            color: #000;
+            box-shadow: 0 0 15px #25D366;
+        }
+
+        .profile-image {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .gradient-border {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(45deg, #0ff, #00ff78);
+            display: inline-block;
+        }
+
+        .gradient-border img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ========== MOBILE ========== */
+        @media (max-width: 768px) {
+            .contact-wrapper {
+                grid-template-columns: 1fr;
+                padding: 1.5rem;
+                gap: 2rem;
+            }
+
+            .contact-info-col h1 {
+                font-size: 2.2rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+            }
+
+            .glass-nav .nav-links {
+                display: flex !important;
+                flex-wrap: wrap;
+                gap: 0.2rem;
+                max-height: 100px;
+                overflow-y: auto;
+                width: 100%;
+                justify-content: center;
+                padding: 0.3rem 0;
+            }
+
+            .nav-links a {
+                font-size: 0.7rem;
+                padding: 0.2rem 0.6rem;
+            }
+
+            .fab-menu,
+            .fab-panel {
+                display: none !important;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .btn-submit {
+                padding: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .contact-info-col h1 {
+                font-size: 1.8rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.8rem;
+            }
+
+            .info-icon-item {
+                padding: 0.8rem 0.5rem;
+            }
+
+            .info-icon-item .icon-circle {
+                width: 42px;
+                height: 42px;
+                min-width: 42px;
+                font-size: 1.2rem;
+            }
+
+            .info-icon-item .icon-value {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== NAVEGAÇÃO ========== -->
+    <nav class="glass-nav">
+        <div class="logo">
+            <a href="index.html">
+                <img src="logo.png" alt="Excel Ao">
+            </a>
+        </div>
+        <div class="nav-links">
+            <a href="index.html#menu">Menu</a>
+            <a href="sobre.html">Sobre</a>
+            <a href="index.html#artigos">Artigos</a>
+            <a href="index.html#materiais">Materiais</a>
+            <a href="index.html#depoimentos">Depoimentos</a>
+            <a href="index.html#loja">Loja</a>
+            <a href="index.html#apoiar">Apoiar</a>
+        </div>
+    </nav>
+
+ 
+
+    <!-- ========== CONTEÚDO PRINCIPAL ========== -->
+    <main class="container">
+        <div class="contact-wrapper">
+
+            <!-- ===== COLUNA ESQUERDA: INFORMAÇÕES ===== -->
+            <div class="contact-info-col">
+                <h1>Entre em <span class="neon">Contacto</span></h1>
+                <p class="tagline">Estamos aqui para ajudar. Fale connosco!</p>
+
+                <div class="info-grid">
+
+                    <!-- ===== E-MAIL - APENAS ÍCONE ===== <div class="info-icon-item clickable" onclick="window.location.href='mailto:suport.excelao@gmail.com'">
+                        <div class="icon-circle"><i class="fas fa-envelope"></i></div>
+                        <div class="icon-value email-only">&nbsp;</div>
+                    </div>
+                    -->
+                    
+                    <!-- ===== WHATSAPP - NÚMERO OCULTO ===== -->
+                    <div class="info-icon-item clickable" onclick="window.open('https://wa.me/244926261011','_blank')">
+                        <div class="icon-circle"><i class="fab fa-whatsapp"></i></div>
+                        <div class="icon-value hidden-number">
+                            <a href="https://wa.me/244926261011" target="_blank">+244 926 261 011</a>
+                            <span class="whatsapp-tooltip">Clique para falar connosco</span>
+                        </div>
+                    </div>
+
+                    <!-- ===== HORÁRIO ===== -->
+                    <div class="info-icon-item">
+                        <div class="icon-circle"><i class="fas fa-clock"></i></div>
+                        <div class="icon-value">Segunda à Sexta | 8h00 até 18h00</div>
+                    </div>
+
+                    <!-- ===== LOCALIZAÇÃO ===== -->
+                    <div class="info-icon-item">
+                        <div class="icon-circle"><i class="fas fa-map-pin"></i></div>
+                        <div class="icon-value">Angola, Zaire, Soyo</div>
+                    </div>
+
+                </div>
+
+                <!-- Redes Sociais<div class="social-links">
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                </div> -->
+                
+                
+            </div>
+
+            <!-- ===== COLUNA DIREITA: FORMULÁRIO ===== -->
+            <div class="contact-form-col">
+                <h2>Envie-nos uma Mensagem</h2>
+                <p class="form-sub">Responderemos o mais rápido possível.</p>
+
+                <!-- ===== FORMULÁRIO COM FORMSUBMIT ===== -->
+                <form action="https://formsubmit.co/af27523c6775cd24cac24e6c6aee9a41" method="POST">
+                    
+                    <!-- 🔒 Proteção contra spam -->
+                    <input type="hidden" name="_captcha" value="true">
+                    
+                    <!-- 📧 TEMPLATE PERSONALIZADO (e-mail bonito) -->
+                    <input type="hidden" name="_template" value="https://excelao.edgeone.dev/email-template.html">
+                    
+                    <!-- 📌 Assunto do e-mail -->
+                    <input type="hidden" name="_subject" value="Novo contacto do site EXCEL AO">
+                    
+                    <!-- 🔄 Redirecionar após envio -->
+                    <input type="hidden" name="_next" value="https://excelao.edgeone.dev/obrigado.html">
+                    
+<!-- 💬 AUTO-RESPOSTA para o utilizador (100% em português) -->
+<input type="hidden" name="_autoresponse" value="
+Olá!
+
+Recebemos a sua mensagem com sucesso!
+
+A nossa equipa irá analisar e responder o mais breve possível.
+
+📞 Fale connosco pelo WhatsApp: +244 926 261 011
+
+Atenciosamente,
+Equipa Excel AO
+">
+                    
+                    <!-- ===== CAMPOS DO FORMULÁRIO ===== -->
+                    
+                    <!-- Nome completo -->
+                    <div class="form-group">
+                        <input type="text" id="nome" name="nome" placeholder=" " required>
+                        <label class="floating-label" for="nome">Nome completo</label>
+                    </div>
+
+                    <!-- E-mail -->
+                    <div class="form-group">
+                        <input type="email" id="email" name="email" placeholder=" " required>
+                        <label class="floating-label" for="email">E-mail</label>
+                    </div>
+
+                    <!-- Assunto -->
+                    <div class="form-group">
+                        <input type="text" id="assunto" name="assunto" placeholder=" ">
+                        <label class="floating-label" for="assunto">Assunto</label>
+                    </div>
+
+                    <!-- Mensagem -->
+                    <div class="form-group">
+                        <textarea id="mensagem" name="mensagem" placeholder=" " required></textarea>
+                        <label class="floating-label" for="mensagem">Mensagem</label>
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane"></i> Enviar Mensagem
+                    </button>
+                </form>
+
+                <a href="index.html" class="btn-voltar">
+                    <i class="fas fa-arrow-left"></i> Voltar ao início
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ========== RODAPÉ ========== -->
+    <footer class="footer-futuristic">
+        <p><i class="fas fa-copyright"></i> EXCEL AO - Transformando dados em conhecimento</p>
+        <div class="footer-links">
+            <a href="sobre.html">Sobre Nós</a>
+            <a href="contato.html">Contacto</a>
+            <a href="privacidade.html">Política de Privacidade</a>
+        </div>
+        <a href="https://wa.me/244926261011" target="_blank" class="whatsapp-link" rel="noopener noreferrer">
+            <i class="fab fa-whatsapp"></i>WhatsApp
+        </a>
+        <div class="profile-image">
+            <div class="gradient-border">
+                <img src="Agostinho Agt.jpg" alt="Professor Agostinho">
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== SCRIPTS ========== -->
+    <script>
+        // Ativa a classe de cor para a aba "Contacto"
+        document.body.classList.add('aba-contacto');
+
+        // Scroll suave para o topo ao carregar
+        window.addEventListener('load', function() {
+            setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 100);
+        });
+
+        // FAB MENU - DESATIVADO NO MOBILE
+        const fabMenu = document.getElementById('fabMenu');
+        const fabPanel = document.getElementById('fabPanel');
+
+        if (fabMenu && fabPanel) {
+            fabMenu.addEventListener('click', function() {
+                if (fabPanel.style.display === 'flex') {
+                    fabPanel.style.display = 'none';
+                } else {
+                    fabPanel.style.display = 'flex';
+                }
+            });
+
+            fabPanel.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', function() {
+                    fabPanel.style.display = 'none';
+                });
+            });
+        }
+
+        // Efeito de fade-in nos elementos
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = "1";
+                    entry.target.style.transform = "translateY(0)";
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.info-icon-item, .contact-form-col form').forEach(el => {
+            el.style.opacity = "0";
+            el.style.transform = "translateY(20px)";
+            el.style.transition = "all 0.6s ease";
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

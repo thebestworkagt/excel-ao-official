@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>EXCEL AO</title>
+
+    <!-- FAVICON -->
+    <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="logo.png">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #01526b, #4e003d);
+            color: #ffffff;
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background 0.6s ease, box-shadow 0.6s ease;
+        }
+
+        /* ===== CORES DIFERENTES PARA CADA ABA ===== */
+        body.aba-menu {
+            background: radial-gradient(circle at 20% 30%, #01526b, #4e003d);
+        }
+        body.aba-sobre {
+            background: radial-gradient(circle at 20% 30%, #1a3a5c, #2d1b4e);
+        }
+        body.aba-artigos {
+            background: radial-gradient(circle at 20% 30%, #1a4a3a, #2d1b3e);
+        }
+        body.aba-materiais {
+            background: radial-gradient(circle at 20% 30%, #3a2a5a, #1a3a3a);
+        }
+        body.aba-depoimentos {
+            background: radial-gradient(circle at 20% 30%, #4a2a3a, #1a4a4a);
+        }
+        body.aba-loja {
+            background: radial-gradient(circle at 20% 30%, #2a4a4a, #3a1a4a);
+        }
+        body.aba-apoiar {
+            background: radial-gradient(circle at 20% 30%, #3a3a1a, #4a1a2a);
+        }
+
+        .glass-nav {
+            background: rgba(10, 10, 20, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 1rem;
+            transition: background 0.6s ease, border-color 0.6s ease;
+        }
+
+        body.aba-sobre .glass-nav {
+            border-bottom-color: rgba(100, 200, 255, 0.4);
+        }
+        body.aba-artigos .glass-nav {
+            border-bottom-color: rgba(100, 255, 150, 0.4);
+        }
+        body.aba-materiais .glass-nav {
+            border-bottom-color: rgba(200, 100, 255, 0.4);
+        }
+        body.aba-depoimentos .glass-nav {
+            border-bottom-color: rgba(255, 150, 100, 0.4);
+        }
+        body.aba-loja .glass-nav {
+            border-bottom-color: rgba(255, 200, 50, 0.4);
+        }
+        body.aba-apoiar .glass-nav {
+            border-bottom-color: rgba(255, 100, 200, 0.4);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            height: 45px;
+            width: auto;
+            display: block;
+        }
+
+        /* ===== MENU HAMBÚRGUER ===== */
+        .menu-toggle {
+            display: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #0ff;
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links a {
+            color: rgb(255, 255, 255);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            display: inline-block;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+            color: #0ff;
+        }
+
+        .hero-futuristic {
+            min-height: 50vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 3rem 5%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(0, 255, 255, 0.1));
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+            flex-wrap: wrap;
+            gap: 2rem;
+            transition: background 0.6s ease, border-color 0.6s ease;
+        }
+
+        body.aba-sobre .hero-futuristic {
+            background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(100, 200, 255, 0.15));
+            border-bottom-color: rgba(100, 200, 255, 0.3);
+        }
+        body.aba-artigos .hero-futuristic {
+            background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(100, 255, 150, 0.15));
+            border-bottom-color: rgba(100, 255, 150, 0.3);
+        }
+        body.aba-materiais .hero-futuristic {
+            background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(200, 100, 255, 0.15));
+            border-bottom-color: rgba(200, 100, 255, 0.3);
+        }
+        body.aba-depoimentos .hero-futuristic {
+            background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(255, 150, 100, 0.15));
+            border-bottom-color: rgba(255, 150, 100, 0.3);
+        }
+        body.aba-loja .hero-futuristic {
+            background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(255, 200, 50, 0.15));
+            border-bottom-color: rgba(255, 200, 50, 0.3);
+        }
+        body.aba-apoiar .hero-futuristic {
+            background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(255, 100, 200, 0.15));
+            border-bottom-color: rgba(255, 100, 200, 0.3);
+        }
+
+        .hero-content {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .chip {
+            background: rgba(0, 255, 255, 0.2);
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(4px);
+            transition: background 0.6s ease;
+        }
+
+        body.aba-sobre .chip {
+            background: rgba(100, 200, 255, 0.25);
+        }
+        body.aba-artigos .chip {
+            background: rgba(100, 255, 150, 0.25);
+        }
+        body.aba-materiais .chip {
+            background: rgba(200, 100, 255, 0.25);
+        }
+        body.aba-depoimentos .chip {
+            background: rgba(255, 150, 100, 0.25);
+        }
+        body.aba-loja .chip {
+            background: rgba(255, 200, 50, 0.25);
+        }
+        body.aba-apoiar .chip {
+            background: rgba(255, 100, 200, 0.25);
+        }
+
+        .glitch-text {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .neon {
+            color: #0ff;
+            text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+            animation: pulse 2s infinite;
+            transition: color 0.6s ease, text-shadow 0.6s ease;
+        }
+
+        body.aba-sobre .neon {
+            color: #6cf;
+            text-shadow: 0 0 10px #6cf, 0 0 20px #6cf;
+        }
+        body.aba-artigos .neon {
+            color: #6f6;
+            text-shadow: 0 0 10px #6f6, 0 0 20px #6f6;
+        }
+        body.aba-materiais .neon {
+            color: #c6f;
+            text-shadow: 0 0 10px #c6f, 0 0 20px #c6f;
+        }
+        body.aba-depoimentos .neon {
+            color: #f96;
+            text-shadow: 0 0 10px #f96, 0 0 20px #f96;
+        }
+        body.aba-loja .neon {
+            color: #fc3;
+            text-shadow: 0 0 10px #fc3, 0 0 20px #fc3;
+        }
+        body.aba-apoiar .neon {
+            color: #f6c;
+            text-shadow: 0 0 10px #f6c, 0 0 20px #f6c;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px #0ff; }
+            50% { text-shadow: 0 0 25px #0ff, 0 0 35px cyan; }
+            100% { text-shadow: 0 0 10px #0ff; }
+        }
+
+        .search-futuristic {
+            margin-top: 2rem;
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(0,255,255,0.3);
+            transition: all 0.6s ease;
+        }
+
+        body.aba-sobre .search-futuristic {
+            border-color: rgba(100, 200, 255, 0.4);
+        }
+        body.aba-artigos .search-futuristic {
+            border-color: rgba(100, 255, 150, 0.4);
+        }
+        body.aba-materiais .search-futuristic {
+            border-color: rgba(200, 100, 255, 0.4);
+        }
+        body.aba-depoimentos .search-futuristic {
+            border-color: rgba(255, 150, 100, 0.4);
+        }
+        body.aba-loja .search-futuristic {
+            border-color: rgba(255, 200, 50, 0.4);
+        }
+        body.aba-apoiar .search-futuristic {
+            border-color: rgba(255, 100, 200, 0.4);
+        }
+
+        .search-futuristic i {
+            margin-right: 0.5rem;
+            color: rgb(0, 170, 71);
+        }
+
+        .search-futuristic input {
+            background: transparent;
+            border: none;
+            color: rgb(0, 255, 76);
+            width: 100%;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            text-align: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat span {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #0ff;
+            transition: color 0.6s ease;
+        }
+
+        body.aba-sobre .stat span {
+            color: #6cf;
+        }
+        body.aba-artigos .stat span {
+            color: #6f6;
+        }
+        body.aba-materiais .stat span {
+            color: #c6f;
+        }
+        body.aba-depoimentos .stat span {
+            color: #f96;
+        }
+        body.aba-loja .stat span {
+            color: #fc3;
+        }
+        body.aba-apoiar .stat span {
+            color: #f6c;
+        }
+
+        .container {
+            padding: 3rem 5%;
+            min-height: 60vh;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .materiais-grid, .artigos-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .card-image {
+            width: 100%;
+            max-width: 120px;
+            height: auto;
+            border-radius: 12px;
+            margin: 0 auto 1rem auto;
+            display: block;
+            object-fit: cover;
+        }
+
+        .card-aula {
+            background: rgba(0, 238, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 2px solid rgb(0, 255, 115);
+            transition: all 0.4s ease;
+            animation: fadeInUp 0.5s;
+            scroll-margin-top: 80px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        body.aba-sobre .card-aula {
+            border-color: rgba(100, 200, 255, 0.5);
+        }
+        body.aba-artigos .card-aula {
+            border-color: rgba(100, 255, 150, 0.5);
+        }
+        body.aba-materiais .card-aula {
+            border-color: rgba(200, 100, 255, 0.5);
+        }
+        body.aba-depoimentos .card-aula {
+            border-color: rgba(255, 150, 100, 0.5);
+        }
+        body.aba-loja .card-aula {
+            border-color: rgba(255, 200, 50, 0.5);
+        }
+        body.aba-apoiar .card-aula {
+            border-color: rgba(255, 100, 200, 0.5);
+        }
+
+        .card-aula h3 {
+            margin-bottom: 0.75rem;
+            color: #0ff;
+            font-size: 1.2rem;
+            min-height: 3rem;
+            transition: color 0.6s ease;
+        }
+
+        body.aba-sobre .card-aula h3 {
+            color: #6cf;
+        }
+        body.aba-artigos .card-aula h3 {
+            color: #6f6;
+        }
+        body.aba-materiais .card-aula h3 {
+            color: #c6f;
+        }
+        body.aba-depoimentos .card-aula h3 {
+            color: #f96;
+        }
+        body.aba-loja .card-aula h3 {
+            color: #fc3;
+        }
+        body.aba-apoiar .card-aula h3 {
+            color: #f6c;
+        }
+
+        .card-aula .descricao-container {
+            flex: 1;
+            margin-bottom: 1rem;
+        }
+
+        .card-aula .descricao-curta {
+            color: #ccc;
+            line-height: 1.5;
+        }
+
+        .card-aula .descricao-completa {
+            display: none;
+            color: #ccc;
+            line-height: 1.5;
+        }
+
+        .card-aula .descricao-completa.visible {
+            display: block;
+        }
+
+        .card-aula .btn-ler-mais {
+            background: none;
+            border: none;
+            color: #0ff;
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 0.3rem 0;
+            margin-top: 0.3rem;
+            transition: all 0.3s ease;
+            text-decoration: underline;
+        }
+
+        .card-aula .btn-ler-mais:hover {
+            color: #00ff78;
+        }
+
+        .card-aula wistia-player {
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .material-card, .artigo-card {
+            background: rgba(0, 238, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            padding: 1rem;
+            border: 2px solid rgb(0, 255, 115);
+            transition: all 0.4s ease;
+            animation: fadeInUp 0.5s;
+            scroll-margin-top: 80px;
+            display: flex;
+            flex-direction: column;
+            height: auto;
+            min-height: 240px;
+        }
+
+        body.aba-sobre .material-card, body.aba-sobre .artigo-card {
+            border-color: rgba(100, 200, 255, 0.5);
+        }
+        body.aba-artigos .material-card, body.aba-artigos .artigo-card {
+            border-color: rgba(100, 255, 150, 0.5);
+        }
+        body.aba-materiais .material-card, body.aba-materiais .artigo-card {
+            border-color: rgba(200, 100, 255, 0.5);
+        }
+        body.aba-depoimentos .material-card, body.aba-depoimentos .artigo-card {
+            border-color: rgba(255, 150, 100, 0.5);
+        }
+        body.aba-loja .material-card, body.aba-loja .artigo-card {
+            border-color: rgba(255, 200, 50, 0.5);
+        }
+        body.aba-apoiar .material-card, body.aba-apoiar .artigo-card {
+            border-color: rgba(255, 100, 200, 0.5);
+        }
+
+        .material-card .card-image, .artigo-card .card-image {
+            max-width: 80px;
+            margin-bottom: 0.5rem;
+        }
+
+        .material-card h3, .artigo-card h3 {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+            color: #0ff;
+            transition: color 0.6s ease;
+        }
+
+        body.aba-sobre .material-card h3, body.aba-sobre .artigo-card h3 {
+            color: #6cf;
+        }
+        body.aba-artigos .material-card h3, body.aba-artigos .artigo-card h3 {
+            color: #6f6;
+        }
+        body.aba-materiais .material-card h3, body.aba-materiais .artigo-card h3 {
+            color: #c6f;
+        }
+        body.aba-depoimentos .material-card h3, body.aba-depoimentos .artigo-card h3 {
+            color: #f96;
+        }
+        body.aba-loja .material-card h3, body.aba-loja .artigo-card h3 {
+            color: #fc3;
+        }
+        body.aba-apoiar .material-card h3, body.aba-apoiar .artigo-card h3 {
+            color: #f6c;
+        }
+
+        .material-card p, .artigo-card p {
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            color: #ccc;
+            line-height: 1.3;
+        }
+
+        .btn-copy {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 0.4rem 0.8rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        .btn-copy:hover {
+            background: #0ff;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .depoimento-card, .produto-card {
+            background: rgba(0, 238, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 2px solid rgb(0, 255, 115);
+            transition: all 0.4s ease;
+            animation: fadeInUp 0.5s;
+            scroll-margin-top: 80px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.aba-sobre .depoimento-card, body.aba-sobre .produto-card {
+            border-color: rgba(100, 200, 255, 0.5);
+        }
+        body.aba-artigos .depoimento-card, body.aba-artigos .produto-card {
+            border-color: rgba(100, 255, 150, 0.5);
+        }
+        body.aba-materiais .depoimento-card, body.aba-materiais .produto-card {
+            border-color: rgba(200, 100, 255, 0.5);
+        }
+        body.aba-depoimentos .depoimento-card, body.aba-depoimentos .produto-card {
+            border-color: rgba(255, 150, 100, 0.5);
+        }
+        body.aba-loja .depoimento-card, body.aba-loja .produto-card {
+            border-color: rgba(255, 200, 50, 0.5);
+        }
+        body.aba-apoiar .depoimento-card, body.aba-apoiar .produto-card {
+            border-color: rgba(255, 100, 200, 0.5);
+        }
+
+        .card-aula:hover, .material-card:hover, .artigo-card:hover, .depoimento-card:hover, .produto-card:hover {
+            transform: translateY(-5px);
+            border-color: #0ff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn-comprar, .btn-download-material {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 0.4rem 0.8rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn-comprar:hover, .btn-download-material:hover {
+            background: #0ff;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .preco {
+            font-size: 1.2rem;
+            color: #0ff;
+            margin: 0.5rem 0;
+            font-weight: bold;
+            text-align: center;
+            transition: color 0.6s ease;
+        }
+
+        body.aba-sobre .preco {
+            color: #6cf;
+        }
+        body.aba-artigos .preco {
+            color: #6f6;
+        }
+        body.aba-materiais .preco {
+            color: #c6f;
+        }
+        body.aba-depoimentos .preco {
+            color: #f96;
+        }
+        body.aba-loja .preco {
+            color: #fc3;
+        }
+        body.aba-apoiar .preco {
+            color: #f6c;
+        }
+
+        .depoimento-autor {
+            margin-top: 0.5rem;
+            font-style: italic;
+            color: #0ff;
+            text-align: right;
+            font-size: 0.8rem;
+            transition: color 0.6s ease;
+        }
+
+        body.aba-sobre .depoimento-autor {
+            color: #6cf;
+        }
+        body.aba-artigos .depoimento-autor {
+            color: #6f6;
+        }
+        body.aba-materiais .depoimento-autor {
+            color: #c6f;
+        }
+        body.aba-depoimentos .depoimento-autor {
+            color: #f96;
+        }
+        body.aba-loja .depoimento-autor {
+            color: #fc3;
+        }
+        body.aba-apoiar .depoimento-autor {
+            color: #f6c;
+        }
+
+        .depoimento-estrelas {
+            color: #FFD700;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        wistia-player {
+            display: block;
+            margin-top: 1rem;
+            border-radius: 12px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .glass-card {
+            background: rgba(20, 20, 40, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 2rem;
+            border: 1px solid rgba(0,255,255,0.3);
+            max-width: 1200px;
+            margin: 0 auto;
+            transition: border-color 0.6s ease;
+        }
+
+        body.aba-sobre .glass-card {
+            border-color: rgba(100, 200, 255, 0.4);
+        }
+        body.aba-artigos .glass-card {
+            border-color: rgba(100, 255, 150, 0.4);
+        }
+        body.aba-materiais .glass-card {
+            border-color: rgba(200, 100, 255, 0.4);
+        }
+        body.aba-depoimentos .glass-card {
+            border-color: rgba(255, 150, 100, 0.4);
+        }
+        body.aba-loja .glass-card {
+            border-color: rgba(255, 200, 50, 0.4);
+        }
+        body.aba-apoiar .glass-card {
+            border-color: rgba(255, 100, 200, 0.4);
+        }
+
+        .about-grid, .support-tiers, .depoimentos-grid, .loja-grid {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .about-item, .tier-card {
+            background: rgba(0,0,0,0.5);
+            padding: 1.5rem;
+            border-radius: 20px;
+            text-align: center;
+            flex: 1;
+            min-width: 180px;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(0,255,255,0.2);
+        }
+
+        body.aba-sobre .about-item, body.aba-sobre .tier-card {
+            border-color: rgba(100, 200, 255, 0.3);
+        }
+        body.aba-artigos .about-item, body.aba-artigos .tier-card {
+            border-color: rgba(100, 255, 150, 0.3);
+        }
+        body.aba-materiais .about-item, body.aba-materiais .tier-card {
+            border-color: rgba(200, 100, 255, 0.3);
+        }
+        body.aba-depoimentos .about-item, body.aba-depoimentos .tier-card {
+            border-color: rgba(255, 150, 100, 0.3);
+        }
+        body.aba-loja .about-item, body.aba-loja .tier-card {
+            border-color: rgba(255, 200, 50, 0.3);
+        }
+        body.aba-apoiar .about-item, body.aba-apoiar .tier-card {
+            border-color: rgba(255, 100, 200, 0.3);
+        }
+
+        .about-item:hover, .tier-card:hover {
+            transform: scale(1.05);
+            border-color: #0ff;
+            box-shadow: 0 0 20px cyan;
+        }
+
+        .skill-tag {
+            background: rgba(0, 255, 255, 0.2);
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 0.3rem;
+            transition: all 0.4s ease;
+            font-size: 0.8rem;
+        }
+
+        body.aba-sobre .skill-tag {
+            background: rgba(100, 200, 255, 0.25);
+        }
+        body.aba-artigos .skill-tag {
+            background: rgba(100, 255, 150, 0.25);
+        }
+        body.aba-materiais .skill-tag {
+            background: rgba(200, 100, 255, 0.25);
+        }
+        body.aba-depoimentos .skill-tag {
+            background: rgba(255, 150, 100, 0.25);
+        }
+        body.aba-loja .skill-tag {
+            background: rgba(255, 200, 50, 0.25);
+        }
+        body.aba-apoiar .skill-tag {
+            background: rgba(255, 100, 200, 0.25);
+        }
+
+        .avatar-futuristic {
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .pix-area {
+            background: rgba(0,0,0,0.6);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .pix-key-container {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .neon-btn {
+            background: transparent;
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .neon-btn:hover {
+            background: #0ff;
+            color: black;
+            box-shadow: 0 0 20px cyan;
+        }
+
+        .footer-futuristic {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid rgba(0,255,255,0.2);
+            margin-top: 3rem;
+            transition: border-color 0.6s ease;
+        }
+
+        body.aba-sobre .footer-futuristic {
+            border-top-color: rgba(100, 200, 255, 0.3);
+        }
+        body.aba-artigos .footer-futuristic {
+            border-top-color: rgba(100, 255, 150, 0.3);
+        }
+        body.aba-materiais .footer-futuristic {
+            border-top-color: rgba(200, 100, 255, 0.3);
+        }
+        body.aba-depoimentos .footer-futuristic {
+            border-top-color: rgba(255, 150, 100, 0.3);
+        }
+        body.aba-loja .footer-futuristic {
+            border-top-color: rgba(255, 200, 50, 0.3);
+        }
+        body.aba-apoiar .footer-futuristic {
+            border-top-color: rgba(255, 100, 200, 0.3);
+        }
+
+        .social-icons {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .whatsapp-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(0, 0, 0, 0.40);
+            color: #ffffff;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-link:hover {
+            background: rgba(0, 180, 75, 0.7);
+            color: #ffffff;
+            box-shadow: 0 0 15px #ffffff;
+            transform: scale(1.05);
+        }
+
+        .profile-image {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+           
+        }
+
+        .gradient-border {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, rgb(255, 0, 179), #ffee00, rgb(255, 0, 0));
+            padding: 1.5px;
+            display: inline-block;
+        }
+
+        .gradient-border img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== ANIMAÇÃO DE TRANSIÇÃO ENTRE ABAS ===== */
+        .tab-content {
+            display: none;
+            animation: fadeInTab 0.5s ease forwards;
+        }
+
+        .tab-content.active-tab {
+            display: block;
+        }
+
+        @keyframes fadeInTab {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ===== MENU HAMBÚRGUER PARA CELULAR ===== */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background: rgba(0, 0, 0, 0.95);
+                backdrop-filter: blur(20px);
+                padding: 1rem;
+                border-radius: 0 0 20px 20px;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                z-index: 99;
+                gap: 0.3rem;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links a {
+                font-size: 0.9rem;
+                padding: 0.6rem 1rem;
+                text-align: center;
+                white-space: normal;
+            }
+
+            .glass-nav {
+                padding: 0.5rem 1rem;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+
+            .hero-futuristic {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .glitch-text {
+                font-size: 2.2rem;
+            }
+
+            .grid-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .materiais-grid, .artigos-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .logo img {
+                height: 35px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 2rem 1rem;
+            }
+            .glitch-text {
+                font-size: 1.8rem;
+            }
+            .hero-stats {
+                gap: 1rem;
+            }
+            .stat span {
+                font-size: 1.8rem;
+            }
+            .hero-futuristic {
+                padding: 2rem 1rem;
+            }
+            .nav-links a {
+                font-size: 0.8rem;
+                padding: 0.5rem 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== VERIFICAÇÃO DE LOGIN ===== -->
+    <script>
+        // Verifica se o aluno está logado
+        const alunoLogado = localStorage.getItem('aluno_codigo');
+        if (!alunoLogado) {
+            // Se não estiver logado, redireciona para o login
+            window.location.href = '/login.html';
+        }
+    </script>
+
+    <nav class="glass-nav">
+        <div class="logo">
+            <img src="logo.png" alt="Excel Ao">
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="nav-links" id="navLinks">
+            <a data-tab="menu" class="active"><i class="fas fa-th-large"></i> Menu</a>
+            <a data-tab="sobre"><i class="fas fa-user-astronaut"></i> Sobre</a>
+            <a data-tab="artigos"><i class="fas fa-newspaper"></i> Artigos</a>
+            <a data-tab="materiais"><i class="fas fa-download"></i> Materiais</a>
+            <a data-tab="depoimentos"><i class="fas fa-comment-dots"></i> Depoimentos</a>
+            <a data-tab="loja"><i class="fas fa-store"></i> Loja</a>
+            <a data-tab="apoiar"><i class="fas fa-hand-sparkles"></i> Apoiar</a>
+        </div>
+    </nav>
+
+    <div class="fab-menu" id="fabMenu">
+        <i class="fas fa-bars"></i>
+    </div>
+    <div class="fab-panel" id="fabPanel">
+        <a data-tab="menu" class="active"><i class="fas fa-th-large"></i> Menu</a>
+        <a data-tab="sobre"><i class="fas fa-user-astronaut"></i> Sobre</a>
+        <a data-tab="artigos"><i class="fas fa-newspaper"></i> Artigos</a>
+        <a data-tab="materiais"><i class="fas fa-download"></i> Materiais</a>
+        <a data-tab="depoimentos"><i class="fas fa-comment-dots"></i> Depoimentos</a>
+        <a data-tab="loja"><i class="fas fa-store"></i> Loja</a>
+        <a data-tab="apoiar"><i class="fas fa-hand-sparkles"></i> Apoiar</a>
+    </div>
+
+    <!-- ==================== ABA MENU ==================== -->
+    <div id="menu" class="tab-content active-tab">
+        <header class="hero-futuristic">
+            <div class="hero-content">
+                <div class="chip">⚡ Aulas Didáticas ⚡</div>
+                <h1 class="glitch-text">Domine o <span class="neon">Excel</span></h1>
+                <p>Aprenda com métodos futuristas, do básico ao avançado. Seu portal de conhecimento em planilhas.</p>
+                <div class="search-futuristic">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="busca" placeholder="Buscar aula...">
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="stat"><span>+</span><br>Aulas</div>
+                <div class="stat"><span>24/24</span><br>Acesso</div>
+                <div class="stat"><span>100%</span><br>Prático</div>
+        </header>
+        <main class="container">
+            <div class="section-title">
+                <h2><i class="fas fa-play-circle"></i> Aulas Lançadas</h2>
+            </div>
+            <div id="lista-aulas" class="grid-cards"></div>
+            
+            <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #0ff; text-align: center;">
+                <h3 style="color: #0ff;">Receba novidades por e-mail</h3>
+                <p>Inscreva-se para ser avisado sempre que uma nova aula for publicada!</p>
+                <form action="https://buttondown.com/api/emails/embed-subscribe/excel_ao" method="POST" target="_blank">
+                    <input type="email" name="email" placeholder="seuemail@gmail.com" required style="padding: 0.5rem; border-radius: 50px; border: 1px solid rgb(217, 255, 0); background: rgba(0,0,0,0.3); color: #fff; width: 100%; max-width: 300px;">
+                    <button type="submit" style="padding: 0.5rem 1.5rem; border-radius: 40px; border: none; background: #0ff; color: #000; font-weight: bold; cursor: pointer;">Inscrever-me</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== ABA ARTIGOS ==================== -->
+    <div id="artigos" class="tab-content">
+        <main class="container">
+            <div class="section-title">
+                <h2><i class="fas fa-newspaper"></i> Artigos e Dicas</h2>
+                <p>Confira os artigos e dicas sobre Excel</p>
+            </div>
+            <div class="artigos-grid" id="lista-artigos"></div>
+        </main>
+    </div>
+
+    <!-- ==================== ABA SOBRE ==================== -->
+    <div id="sobre" class="tab-content">
+        <main class="container about-container">
+            <div class="about-card glass-card">
+                <div class="avatar-futuristic">
+                    <i class="fas fa-chalkboard-user"></i>
+                </div>
+                <h1>Professor de <span class="neon">Excel</span></h1>
+                <p class="tagline">Transformando dados em conhecimento desde 2024</p>
+                <div class="about-grid">
+                    <div class="about-item">
+                        <i class="fas fa-bolt"></i>
+                        <h3>Metodologia Ativa</h3>
+                        <p>Aulas práticas com projetos reais!</p>
+                    </div>
+                    <div class="about-item">
+                        <i class="fas fa-users"></i>
+                        <h3>+ Alunos</h3>
+                        <p>Comunidade ativa e suporte personalizado</p>
+                    </div>
+                </div>
+                <div class="about-text">
+                    <h2><i class="fas fa-quote-left"></i> Biografia</h2>
+                    <p>Olá, sou Agostinho Vasco Dias, apaixonado pelo Excel.</p>
+                    <p>Nessa plataforma aprende de forma <b>100% online</b> e sem dependências.</p>   
+                    <p><strong>Qualquer pessoa pode aprender Excel</strong> com a metodologia certa, é isso que ofereço aqui: aulas objetivas, exemplos práticos e suporte contínuo.</p>
+                </div>
+                <div class="skills">
+                    <span class="skill-tag">Excel Avançado</span>
+                    <span class="skill-tag">Power Query</span>    
+                    <span class="skill-tag">Dashboards</span>
+                    <span class="skill-tag">Word</span>
+                    <span class="skill-tag">PowerPoint</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== ABA MATERIAIS ==================== -->
+    <div id="materiais" class="tab-content">
+        <main class="container">
+            <div class="section-title">
+                <h2><i class="fas fa-download"></i> Materiais Gratuitos</h2>
+                <p>Baixe planilhas e apostilas para praticar</p>
+            </div>
+            <div class="materiais-grid" id="lista-materiais"></div>
+        </main>
+    </div>
+
+    <!-- ==================== ABA DEPOIMENTOS ==================== -->
+    <div id="depoimentos" class="tab-content">
+        <main class="container">
+            <div class="section-title">
+                <h2><i class="fas fa-comment-dots"></i> O que os alunos dizem</h2>
+                <p>Depoimentos de quem já aprendeu Excel comigo</p>
+            </div>
+            <div class="depoimentos-grid" id="lista-depoimentos"></div>
+        </main>
+    </div>
+
+    <!-- ==================== ABA LOJA ==================== -->
+    <div id="loja" class="tab-content">
+        <main class="container">
+            <div class="section-title">
+                <h2><i class="fas fa-store"></i> Loja</h2>
+                <p>Adquira cursos e materiais exclusivos</p>
+            </div>
+            <div class="loja-grid" id="lista-produtos"></div>
+        </main>
+    </div>
+
+    <!-- ==================== ABA APOIAR ==================== -->
+    <div id="apoiar" class="tab-content">
+        <main class="container support-container">
+            <div class="support-card glass-card">
+                <div class="support-icon">
+                    <i class="fas fa-hand-holding-heart"></i>
+                </div>
+                <h1>Ajude o <span class="neon">Projecto</span></h1>
+                <p class="support-sub">Seu apoio mantém as aulas gratuitas e em constante evolução</p>
+                <div class="pix-area">
+                    <div class="pix-header">
+                        <i class="fas fa-qrcode"></i>
+                        <h3>IBAN (AO)</h3>
+                    </div>
+                    <div class="pix-key-container">
+                        <code id="pixKey">AO06000500008772602510197</code>
+                        <button id="copyPix" class="neon-btn"><i class="fas fa-copy"></i> Copiar</button>
+                    </div>
+                    <div class="pix-note">Qualquer valor é bem-vindo! ❤️</div>
+                </div>
+                <div class="support-tiers">
+                    <div class="tier-card">
+                        <i class="fas fa-mug-hot"></i>
+                        <h3>Café ☕</h3>
+                        <p>KZ 2000</p>
+                    </div>
+                    <div class="tier-card">
+                        <i class="fas fa-rocket"></i>
+                        <h3>Turbo 🚀</h3>
+                        <p>KZ 10.000</p>
+                    </div>
+                    <div class="tier-card">
+                        <i class="fas fa-crown"></i>
+                        <h3>Mestre 👑</h3>
+                        <p>KZ 30.000+</p>
+                    </div>
+                </div>
+                <div class="support-message">
+                    <i class="fas fa-heart"></i>
+                    <p>Todo apoio é transformado em novos equipamentos, softwares e tempo para criar aulas ainda melhores. <strong>Obrigado por fazer parte dessa jornada!</strong></p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer-futuristic">
+        <p><i class="fas fa-copyright"></i> <span class="highlight">EXCEL</span>AO - Transformando dados em conhecimento</p>
+        <div style="margin: 1rem 0;">
+            <a href="sobre.html" style="color: #0ff; text-decoration: none; margin: 0 0.5rem;">Sobre Nós</a>
+            <a href="contato.html" style="color: #0ff; text-decoration: none; margin: 0 0.5rem;">Contacto</a>
+            <a href="privacidade.html" style="color: #0ff; text-decoration: none; margin: 0 0.5rem;">Política de Privacidade</a>
+        </div>
+        <div class="social-icons">
+            <a href="https://wa.me/244926261011" target="_blank" class="whatsapp-link" rel="noopener noreferrer">
+                <i class="fab fa-whatsapp"></i>WhatsApp
+            </a>
+        </div>
+        <div class="profile-image">
+            <div class="gradient-border">
+                <img src="Agostinho Agt.jpg" alt="Professor Agostinho">
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://fast.wistia.com/player.js" async></script>
+
+    <script>
+        // ===== MENU HAMBÚRGUER =====
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+
+        if (menuToggle && navLinks) {
+            menuToggle.addEventListener('click', function() {
+                navLinks.classList.toggle('active');
+            });
+
+            // Fecha o menu ao clicar num link (opcional)
+            navLinks.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', function() {
+                    navLinks.classList.remove('active');
+                });
+            });
+        }
+
+        // ===== CONFIGURAÇÃO DE ABAS =====
+        const tabs = document.querySelectorAll('[data-tab]');
+        const contents = {
+            menu: document.getElementById('menu'),
+            sobre: document.getElementById('sobre'),
+            artigos: document.getElementById('artigos'),
+            materiais: document.getElementById('materiais'),
+            depoimentos: document.getElementById('depoimentos'),
+            loja: document.getElementById('loja'),
+            apoiar: document.getElementById('apoiar')
+        };
+
+        // Mapeamento de cores para cada aba (usado no body)
+        const abaClasses = {
+            menu: 'aba-menu',
+            sobre: 'aba-sobre',
+            artigos: 'aba-artigos',
+            materiais: 'aba-materiais',
+            depoimentos: 'aba-depoimentos',
+            loja: 'aba-loja',
+            apoiar: 'aba-apoiar'
+        };
+
+        function activateTab(tabId) {
+            // Remove classe de todas as abas
+            Object.values(contents).forEach(content => {
+                if (content) content.classList.remove('active-tab');
+            });
+            // Adiciona classe na aba ativa
+            if (contents[tabId]) contents[tabId].classList.add('active-tab');
+            
+            // Remove todas as classes de cor do body
+            Object.values(abaClasses).forEach(cls => {
+                document.body.classList.remove(cls);
+            });
+            // Adiciona a classe correspondente à aba atual
+            if (abaClasses[tabId]) {
+                document.body.classList.add(abaClasses[tabId]);
+            }
+
+            // Atualiza botões de navegação
+            tabs.forEach(btn => {
+                if (btn.getAttribute('data-tab') === tabId) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // ===== SCROLL PARA O TOPO DA ABA =====
+            const targetContent = contents[tabId];
+            if (targetContent) {
+                // Pequeno delay para garantir que a animação de fade comece
+                setTimeout(() => {
+                    const headerOffset = 80; // altura do menu
+                    const elementPosition = targetContent.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                    
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+                }, 50);
+            }
+
+            // Se for a aba menu, renderiza as aulas
+            if (tabId === 'menu') {
+                renderizarAulas();
+            }
+        }
+
+        function atualizarUrl(tabId) {
+            const newUrl = window.location.origin + '/' + tabId;
+            window.history.pushState({ tab: tabId }, '', newUrl);
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                const tabId = tab.getAttribute('data-tab');
+                activateTab(tabId);
+                atualizarUrl(tabId);
+            });
+        });
+
+        function abrirAbaPorUrl() {
+            let path = window.location.pathname;
+            let abaId = path.replace(/^\//, '').split('/')[0];
+            abaId = abaId.replace(/\.html$/, '').replace(/\?.*$/, '');
+            if (abaId === '' || abaId === 'EXCEL.AO' || abaId === 'index.html') {
+                abaId = 'menu';
+            }
+            const abasValidas = ['menu', 'sobre', 'artigos', 'materiais', 'depoimentos', 'loja', 'apoiar'];
+            if (abasValidas.includes(abaId)) {
+                activateTab(abaId);
+            } else {
+                activateTab('menu');
+            }
+        }
+
+        window.addEventListener('load', abrirAbaPorUrl);
+
+        window.addEventListener('popstate', function(event) {
+            if (event.state && event.state.tab) {
+                activateTab(event.state.tab);
+            } else {
+                let path = window.location.pathname;
+                let abaId = path.replace(/^\//, '').split('/')[0];
+                if (abaId === '' || abaId === 'EXCEL.AO' || abaId === 'index.html') {
+                    abaId = 'menu';
+                }
+                const abasValidas = ['menu', 'sobre', 'artigos', 'materiais', 'depoimentos', 'loja', 'apoiar'];
+                if (abasValidas.includes(abaId)) {
+                    activateTab(abaId);
+                } else {
+                    activateTab('menu');
+                }
+            }
+        });
+
+        // ===== DADOS E RENDERIZAÇÃO =====
+        const aulas = [
+            
+            {
+                titulo: "Função Somase e Somases | Relevantes",
+                descricao: "O tutorial explica como usar a função SOMASE para somar valores com uma condição, detalhando as três parâmetros necessárias: intervalo (onde procurar), intervalos (o que procurar) e intervalo da soma (o que somar). Em seguida, apresenta a função SOMASES, que permite trabalhar com múltiplas condições simultaneamente. Através de exemplos práticos com planilhas de matrículas de professores, demonstramos como aplicar essas funções para calcular totais e detalhes com base em critérios específicos como nome do professor e nível. O vídeo enfatiza a abordagem prática sobre a teoria, incentivando os espectadores a praticarem com as planilhas disponibilizadas.",
+                wistia_id: "53agck70yo"
+            },
+
+        
+            {
+                titulo: "Função DATADIF no Excel",
+                descricao: "A função DATADIF é usada geralmente para achar a diferença de dias, anos e meses entre duas datas.",
+                wistia_id: "9p63xmu5aa"
+            },
+            {
+                titulo: "📉 Regras para calcular no Excel 01",
+                descricao: "Calcular no Excel é diferente de um cálculo normal, nesse vídeo você aprende como se calcula. Você vai entender as diferenças e nunca mais errar.",
+                wistia_id: "7jjeg312sa"
+            },
+            {
+                titulo: "📉 Regras para calcular no Excel 02",
+                descricao: "Acompanhe a parte 1 para entender a parte 2.",
+                wistia_id: "ee7r0ywltb"
+            }
+        ];
+
+        function truncarTexto(texto, limite = 100) {
+            if (texto.length <= limite) return { curto: texto, completo: texto, precisaLerMais: false };
+            const curto = texto.substring(0, limite) + "...";
+            return { curto: curto, completo: texto, precisaLerMais: true };
+        }
+
+        function renderizarAulas(filtro = "") {
+            const lista = document.getElementById("lista-aulas");
+            if (!lista) return;
+            
+            const buscaInput = document.getElementById("busca");
+            const termoBusca = filtro || (buscaInput ? buscaInput.value : "");
+            
+            lista.innerHTML = "";
+            const filtradas = aulas.filter(a => 
+                a.titulo.toLowerCase().includes(termoBusca.toLowerCase()) ||
+                a.descricao.toLowerCase().includes(termoBusca.toLowerCase())
+            );
+
+            if (filtradas.length === 0) {
+                lista.innerHTML = "<p style='text-align:center;'>Nenhuma aula encontrada</p>";
+                return;
+            }
+
+            filtradas.forEach(aula => {
+                const card = document.createElement("div");
+                card.className = "card-aula";
+                card.id = `aula-${aula.wistia_id}`;
+                
+                const textoTruncado = truncarTexto(aula.descricao, 90);
+                
+                let descricaoHTML = '';
+                if (textoTruncado.precisaLerMais) {
+                    descricaoHTML = `
+                        <div class="descricao-container">
+                            <div class="descricao-curta">${textoTruncado.curto}</div>
+                            <div class="descricao-completa">${textoTruncado.completo}</div>
+                            <button class="btn-ler-mais" onclick="toggleDescricao(this)">Ler mais</button>
+                        </div>
+                    `;
+                } else {
+                    descricaoHTML = `
+                        <div class="descricao-container">
+                            <div class="descricao-curta">${aula.descricao}</div>
+                        </div>
+                    `;
+                }
+                
+                card.innerHTML = `
+                    <h3>${aula.titulo}</h3>
+                    ${descricaoHTML}
+                    <wistia-player media-id="${aula.wistia_id}"></wistia-player>
+                `;
+                lista.appendChild(card);
+            });
+        }
+
+        window.toggleDescricao = function(btn) {
+            const container = btn.parentElement;
+            const curta = container.querySelector('.descricao-curta');
+            const completa = container.querySelector('.descricao-completa');
+            
+            if (completa.classList.contains('visible')) {
+                completa.classList.remove('visible');
+                curta.style.display = 'block';
+                btn.textContent = 'Ler mais';
+            } else {
+                completa.classList.add('visible');
+                curta.style.display = 'none';
+                btn.textContent = 'Ler menos';
+            }
+        }
+
+        function abrirVideoDireto() {
+            const hash = window.location.hash.substring(1);
+            if (hash && hash.startsWith('aula-')) {
+                const videoElement = document.getElementById(hash);
+                if (videoElement) {
+                    activateTab('menu');
+                    setTimeout(() => {
+                        videoElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        videoElement.style.borderColor = '#ff00ff';
+                        videoElement.style.boxShadow = '0 0 30px #ff00ff';
+                        setTimeout(() => {
+                            videoElement.style.borderColor = '';
+                            videoElement.style.boxShadow = '';
+                        }, 2000);
+                    }, 300);
+                }
+            }
+        }
+
+        window.addEventListener('load', abrirVideoDireto);
+        window.addEventListener('hashchange', abrirVideoDireto);
+
+        function carregarPlayersWistia() {
+            if (typeof Wistia !== 'undefined' && Wistia.api) {
+                console.log("Players Wistia carregados com sucesso");
+            } else {
+                setTimeout(carregarPlayersWistia, 500);
+            }
+        }
+        carregarPlayersWistia();
+
+        const artigos = [
+            {
+                titulo: "EXCEL AO",
+                conteudo: "Plataforma de vídeos gratuitos de Excel, Word..., cujo objetivo é facilitar a aquisição de conhecimentos 24/24 horas. curta o site para aprender mais!"
+            },
+        
+            {
+                titulo: "Função DATADIF",
+                conteudo: "A função DATADIF é uma das poderosas do Excel. Ela permite comparar a diferença de dias, anos e meses de duas datas. Assista ou solicite a aula sobre ela"
+            }
+        ];
+
+        function renderizarArtigos() {
+            const lista = document.getElementById("lista-artigos");
+            if (!lista) return;
+            lista.innerHTML = "";
+            artigos.forEach(artigo => {
+                const card = document.createElement("div");
+                card.className = "artigo-card";
+                card.innerHTML = `
+                    <h3>${artigo.titulo}</h3>
+                    <p>${artigo.conteudo}</p>
+                    <button class="btn-copy" onclick="copiarTexto('${artigo.conteudo.replace(/'/g, "\\'")}')">
+                        <i class="fas fa-copy"></i> Copiar texto
+                    </button>
+                `;
+                lista.appendChild(card);
+            });
+        }
+
+        function copiarTexto(texto) {
+            navigator.clipboard.writeText(texto).then(() => {
+                mostrarToast('Texto copiado para a área de transferência!');
+            }).catch(() => {
+                const input = document.createElement('textarea');
+                input.value = texto;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                document.body.removeChild(input);
+                mostrarToast('Texto copiado!');
+            });
+        }
+
+        function mostrarToast(mensagem) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 100px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0, 255, 255, 0.9);
+                color: #000;
+                padding: 12px 24px;
+                border-radius: 40px;
+                font-weight: bold;
+                z-index: 10000;
+                animation: fadeInUp 0.5s ease;
+                font-family: 'Inter', sans-serif;
+            `;
+            toast.textContent = mensagem;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.5s';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        const materiais = [
+            {
+                titulo: "📥 Somase e Somases - Prática",
+                descricao: "Material de apoio para praticar",
+                download: "Somase e Somases.xlsx",
+                tipo: "xlsx",
+                imagem: "logo.png"
+            },
+            {
+                titulo: "📥 Planilha 01 - Prática",
+                descricao: "Material de apoio para praticar",
+                download: "Aula 001.xlsx",
+                tipo: "xlsx",
+                imagem: "PLANILHA 01.png"
+            },
+            {
+                titulo: "📥 Planilha 02 - Tabela",
+                descricao: "Resolva os problemas da aula",
+                download: "Aula 002.xlsx",
+                tipo: "xlsx",
+                imagem: "PLANILHA 02.png"
+            },
+            {
+                titulo: "📥 Planilha 03 - Datadif",
+                descricao: "Material de apoio para praticar e compreender melhor a função Datadif",
+                download: "FUNÇÃO DATADIF.xlsx",
+                tipo: "xlsx",
+                imagem: "dif.png"
+            },
+            {
+                titulo: "📥 Atalhos do Excel",
+                descricao: "Material de prática para o domínio do teclado ao trabalhar no Excel.",
+                download: "Atalhos do Excel.pdf",
+                tipo: "PDF",
+                imagem: "Atalhos do Excel.png"
+            },
+        ];
+
+        function renderizarMateriais() {
+            const lista = document.getElementById("lista-materiais");
+            if (!lista) return;
+            lista.innerHTML = "";
+            materiais.forEach(material => {
+                const card = document.createElement("div");
+                card.className = "material-card";
+                let imagemHTML = '';
+                if (material.imagem && material.imagem !== "") {
+                    imagemHTML = `<img class="card-image" src="${material.imagem}" alt="${material.titulo}">`;
+                }
+                card.innerHTML = `
+                    ${imagemHTML}
+                    <h3>${material.titulo}</h3>
+                    <p>${material.descricao}</p>
+                    <div style="margin-top: 0.5rem;">
+                        <a href="${material.download}" class="btn-download-material" download>
+                            <i class="fas fa-download"></i> Baixar
+                        </a>
+                    </div>
+                `;
+                lista.appendChild(card);
+            });
+        }
+
+        const depoimentos = [
+            {
+                nome: "Exemplo (Pedro Morais) - Manda isso no WhatsApp",
+                texto: "Tenho aprendido bastante coisa com o formador Agostinho, estou adquirindo capacidades de usar o Excel para tarefas diárias, pessoais e profissionais!",
+                estrelas: "5",
+                curso: "Excel Básico-Intermediário",
+                foto: "Agostinho Agt.jpg"
+            }
+        ];
+
+        function renderizarDepoimentos() {
+            const lista = document.getElementById("lista-depoimentos");
+            if (!lista) return;
+            lista.innerHTML = "";
+            depoimentos.forEach(depo => {
+                const card = document.createElement("div");
+                card.className = "depoimento-card";
+                let estrelasHTML = "";
+                for (let i = 0; i < depo.estrelas; i++) {
+                    estrelasHTML += '<i class="fas fa-star"></i>';
+                }
+                let fotoHTML = '';
+                if (depo.foto && depo.foto !== "") {
+                    fotoHTML = `<img class="card-image" style="width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 1rem auto; object-fit: cover;" src="${depo.foto}" alt="${depo.nome}">`;
+                }
+                card.innerHTML = `
+                    ${fotoHTML}
+                    <div class="depoimento-estrelas">${estrelasHTML}</div>
+                    <p>"${depo.texto}"</p>
+                    <div class="depoimento-autor">— ${depo.nome} (${depo.curso})</div>
+                `;
+                lista.appendChild(card);
+            });
+        }
+
+        const produtos = [
+            {
+                titulo: "ProfOpen",
+                descricao: "Sistema para professores, serve para fazer cálculos de notas de um mapa de avaliações e mostrar resultados automáticos que levariam tempo para achar. Baixe e contacte-nos via WhatsApp para pagar e ter a senha.",
+                preco: "KZ 3.000",
+                link_pagamento: "PROFOpen.xlsb",
+                imagem: "prof.png"
+            }
+        ];
+
+        function renderizarProdutos() {
+            const lista = document.getElementById("lista-produtos");
+            if (!lista) return;
+            lista.innerHTML = "";
+            produtos.forEach(produto => {
+                const card = document.createElement("div");
+                card.className = "produto-card";
+                let imagemHTML = '';
+                if (produto.imagem && produto.imagem !== "") {
+                    imagemHTML = `<img class="card-image" src="${produto.imagem}" alt="${produto.titulo}">`;
+                }
+                card.innerHTML = `
+                    ${imagemHTML}
+                    <h3>${produto.titulo}</h3>
+                    <p>${produto.descricao}</p>
+                    <div class="preco">${produto.preco}</div>
+                    <div style="margin-top: 1rem;">
+                        <a href="${produto.link_pagamento}" class="btn-comprar" target="_blank" rel="noopener noreferrer">
+                            <i class="fas fa-credit-card"></i> Comprar/Baixar
+                        </a>
+                    </div>
+                `;
+                lista.appendChild(card);
+            });
+        }
+
+        const buscaInput = document.getElementById("busca");
+        if (buscaInput) {
+            buscaInput.addEventListener("input", (e) => renderizarAulas(e.target.value));
+        }
+        
+        renderizarAulas();
+        renderizarArtigos();
+        renderizarMateriais();
+        renderizarDepoimentos();
+        renderizarProdutos();
+
+        const copyBtn = document.getElementById("copyPix");
+        if (copyBtn) {
+            copyBtn.addEventListener("click", () => {
+                const pixKey = document.getElementById("pixKey").innerText;
+                navigator.clipboard.writeText(pixKey);
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copiar';
+                }, 2000);
+            });
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = "1";
+                    entry.target.style.transform = "translateY(0)";
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.card-aula, .material-card, .artigo-card, .depoimento-card, .produto-card, .about-item, .tier-card').forEach(el => {
+            el.style.opacity = "0";
+            el.style.transform = "translateY(30px)";
+            el.style.transition = "all 0.5s ease";
+            observer.observe(el);
+        });
+    </script>
+
+</body>
+</html>

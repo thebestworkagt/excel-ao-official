@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>EXCEL AO - Novas Aulas</title>
+  <link>https://excelao.edgeone.dev/</link>
+  <description>Receba um e-mail sempre que uma nova aula de Excel for publicada!</description>
+  <language>pt</language>
+  
+  
+    <item>
+    <title>Função DATADIF no Excel</title>
+    <link>https://excelao.edgeone.dev/#aula-9p63xmu5aa</link>
+    <description>A função DATADIF é usada geralmente para achar a diferença de dias, anos e meses entre duas datas.</description>
+    <pubDate>2026-06-15 10:00:00</pubDate>
+  </item>
+  
+  <item>
+    <title>📉 Regras para calcular no Excel 01</title>
+    <link>https://excelao.edgeone.dev/#aula-7jjeg312sa</link>
+    <description>Calcular no Excel é diferente de um cálculo normal. Entenda as diferenças e nunca mais erre.</description>
+    <pubDate>2026-06-15 10:00:00</pubDate>
+  </item>
+
+  <item>
+    <title>📉 Regras para calcular no Excel 02</title>
+    <link>https://excelao.edgeone.dev/#aula-ee7r0ywltb</link>
+    <description>Acompanhe a parte 1 para entender a parte 2.</description>
+    <pubDate>2026-06-22 10:00:00</pubDate>
+  </item>
+
+  <!-- ⚠️ PARA ADICIONAR UMA AULA NOVA, COPIE O BLOCO DE ITEM ABAIXO E COLE ACIMA DESTA LINHA -->
+
+</channel>
+</rss>
