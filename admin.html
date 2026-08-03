@@ -71,6 +71,9 @@
         .btn-sucesso { border-color: #2ed573; color: #2ed573; }
         .btn-sucesso:hover { background: #2ed573; color: #000; box-shadow: 0 0 20px rgba(46, 213, 115, 0.6); }
 
+        .btn-warning { border-color: #ffa502; color: #ffa502; }
+        .btn-warning:hover { background: #ffa502; color: #000; box-shadow: 0 0 20px rgba(255, 165, 2, 0.6); }
+
         .tabela-alunos { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
         .tabela-alunos th { text-align: left; color: #0ff; padding: 0.75rem 0.5rem; border-bottom: 1px solid rgba(0, 255, 255, 0.2); }
         .tabela-alunos td { padding: 0.75rem 0.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
@@ -86,6 +89,27 @@
         }
         .estatistica-card .numero { font-size: 2.5rem; font-weight: 800; color: #0ff; }
         .estatistica-card .label { color: #8892b0; font-size: 0.8rem; margin-top: 0.2rem; }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid #0ff;
+            color: #fff;
+            font-size: 0.9rem;
+            z-index: 10000;
+            animation: fadeInUp 0.4s ease;
+            text-align: center;
+            max-width: 90%;
+        }
+        .toast.success { border-color: #2ed573; }
+        .toast.error { border-color: #ff4757; }
+        .toast.info { border-color: #0ff; }
 
         .footer-futuristic {
             text-align: center; padding: 2rem; border-top: 1px solid rgba(0,255,255,0.2); margin-top: 3rem;
@@ -104,6 +128,40 @@
         }
         .tab-content { display: none; animation: fadeInUp 0.5s ease forwards; }
         .tab-content.active-tab { display: block; }
+
+        /* Modal para editar aluno */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-card {
+            background: #1a1a2e;
+            border-radius: 24px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(0,255,255,0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-card h2 { color: #0ff; margin-bottom: 1.5rem; }
+        .modal-card .input-group { margin-bottom: 1rem; }
+        .modal-card label { color: #ccd6f6; display: block; margin-bottom: 0.3rem; }
+        .modal-card input, .modal-card select {
+            width: 100%; padding: 0.7rem; border-radius: 12px;
+            border: 1px solid rgba(0,255,255,0.2);
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+        }
+        .modal-actions { display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: flex-end; }
+        .modal-actions button { padding: 0.6rem 1.5rem; border-radius: 30px; border: none; cursor: pointer; font-weight: 600; }
 
         @media (max-width: 768px) {
             .grid-cards { grid-template-columns: 1fr; }
@@ -253,6 +311,42 @@
         </main>
     </div>
 
+    <!-- ===== MODAL DE EDIÇÃO ===== -->
+    <div class="modal-overlay" id="modalEditar">
+        <div class="modal-card">
+            <h2><i class="fas fa-edit"></i> Editar Aluno</h2>
+            <form id="formEditarAluno">
+                <input type="hidden" id="editId">
+                <div class="input-group">
+                    <label>Nome</label>
+                    <input type="text" id="editNome" required>
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                <div class="input-group">
+                    <label>Acesso a Vídeos</label>
+                    <select id="editAcessoVideos">
+                        <option value="true">✅ Liberado</option>
+                        <option value="false">🔒 Bloqueado</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Status</label>
+                    <select id="editStatus">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Bloqueado">Bloqueado</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-admin btn-perigo" onclick="fecharModal()">Cancelar</button>
+                    <button type="submit" class="btn-admin btn-sucesso"><i class="fas fa-save"></i> Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <footer class="footer-futuristic">
         <p><i class="fas fa-copyright"></i> <span style="color:#0ff;">EXCEL</span>AO - Painel de Administração</p>
         <div class="profile-image">
@@ -269,7 +363,24 @@
         const SUPABASE_URL = 'https://ybbrzvvuqmuzwogtodyu.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InliYnJ6dnZ1cW11endvZ3RvZHl1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3NTU2NDYsImV4cCI6MjEwMTMzMTY0Nn0.aofXE-Mnb4jCGyNlk7lJJOoZzqCETqE9M75GEeXtips';
 
-        // Função para fazer requisições à API do Supabase
+        // ============================================================
+        // FUNÇÃO MOSTRAR TOAST
+        // ============================================================
+        function mostrarToast(mensagem, tipo = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${tipo}`;
+            toast.textContent = mensagem;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.4s ease';
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        // ============================================================
+        // FUNÇÃO PARA REQUISIÇÕES SUPABASE
+        // ============================================================
         async function supabaseRequest(endpoint, options = {}) {
             const url = `${SUPABASE_URL}/rest/v1/${endpoint}`;
             const headers = {
@@ -291,7 +402,9 @@
             return response.json();
         }
 
-        // ===== ESTATÍSTICAS =====
+        // ============================================================
+        // ESTATÍSTICAS
+        // ============================================================
         async function carregarEstatisticas() {
             try {
                 const alunos = await supabaseRequest('alunos?select=*');
@@ -329,7 +442,9 @@
             }
         }
 
-        // ===== LISTA DE ALUNOS =====
+        // ============================================================
+        // LISTA DE ALUNOS (MELHORADA)
+        // ============================================================
         async function carregarAlunos() {
             try {
                 const alunos = await supabaseRequest('alunos?select=*&order=id.asc');
@@ -344,11 +459,22 @@
                         <td>${a.nome || '-'}</td>
                         <td>${a.email || '-'}</td>
                         <td><span style="color:${a.status === 'Ativo' ? '#2ed573' : '#ff4757'};">${a.status || 'Inativo'}</span></td>
-                        <td>${a.acesso_videos ? '✅' : '❌'}</td>
                         <td>
-                            <button class="btn-admin btn-sucesso" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="entrarComoAluno('${a.id}')"><i class="fas fa-eye"></i></button>
-                            <button class="btn-admin" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="editarAluno('${a.id}')"><i class="fas fa-edit"></i></button>
-                            <button class="btn-admin btn-perigo" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="toggleBloqueio('${a.id}', '${a.status}')"><i class="fas fa-${a.status === 'Ativo' ? 'lock' : 'unlock'}"></i></button>
+                            ${a.acesso_videos ? '✅' : '🔒'}
+                            <button class="btn-admin btn-warning" style="padding:0.1rem 0.4rem; font-size:0.6rem;" onclick="toggleAcessoVideos('${a.id}', ${a.acesso_videos})">
+                                <i class="fas fa-${a.acesso_videos ? 'lock' : 'unlock'}"></i>
+                            </button>
+                        </td>
+                        <td style="display:flex; gap:0.3rem; flex-wrap:wrap;">
+                            <button class="btn-admin btn-sucesso" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="visualizarComoAluno('${a.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-admin" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="abrirModalEditar('${a.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-admin btn-perigo" style="padding:0.2rem 0.6rem; font-size:0.7rem;" onclick="toggleStatus('${a.id}', '${a.status}')">
+                                <i class="fas fa-${a.status === 'Ativo' ? 'ban' : 'check-circle'}"></i>
+                            </button>
                         </td>
                     </tr>`
                 ).join('');
@@ -358,8 +484,57 @@
             }
         }
 
-        // ===== FUNÇÕES DE AÇÃO =====
-        async function toggleBloqueio(id, statusAtual) {
+        // ============================================================
+        // VISUALIZAR COMO ALUNO (NOVA VERSÃO)
+        // ============================================================
+        function visualizarComoAluno(id) {
+            // Buscar os dados do aluno para simular o login
+            supabaseRequest(`alunos?id=eq.${id}&select=*`)
+                .then(alunos => {
+                    if (alunos && alunos.length > 0) {
+                        const aluno = alunos[0];
+                        // Guardar no localStorage como se o aluno tivesse feito login
+                        localStorage.setItem('aluno_codigo', aluno.codigo);
+                        localStorage.setItem('aluno_nome', aluno.nome);
+                        localStorage.setItem('aluno_email', aluno.email || '');
+                        localStorage.setItem('aluno_tipo', aluno.tipo || 'aluno');
+                        localStorage.setItem('acesso_videos', aluno.acesso_videos ? 'true' : 'false');
+                        localStorage.setItem('admin_visualizando', 'true');
+
+                        // Abrir o index.html em uma nova aba
+                        window.open('/index.html', '_blank');
+                        mostrarToast(`Visualizando como ${aluno.nome}`, 'success');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    mostrarToast('Erro ao carregar dados do aluno.', 'error');
+                });
+        }
+
+        // ============================================================
+        // TOGGLE ACESSO A VÍDEOS (NOVO)
+        // ============================================================
+        async function toggleAcessoVideos(id, atual) {
+            const novo = !atual;
+            try {
+                await supabaseRequest(`alunos?id=eq.${id}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ acesso_videos: novo })
+                });
+                mostrarToast(`Acesso a vídeos ${novo ? 'liberado' : 'bloqueado'}!`, 'success');
+                carregarAlunos();
+                carregarEstatisticas();
+            } catch (e) {
+                console.error(e);
+                mostrarToast('Erro ao alterar acesso.', 'error');
+            }
+        }
+
+        // ============================================================
+        // TOGGLE STATUS (BLOQUEAR/DESBLOQUEAR)
+        // ============================================================
+        async function toggleStatus(id, statusAtual) {
             const novoStatus = statusAtual === 'Ativo' ? 'Bloqueado' : 'Ativo';
             if (!confirm(`Tem certeza que deseja ${novoStatus === 'Bloqueado' ? 'BLOQUEAR' : 'DESBLOQUEAR'} este aluno?`)) return;
             try {
@@ -367,24 +542,76 @@
                     method: 'PATCH',
                     body: JSON.stringify({ status: novoStatus })
                 });
+                mostrarToast(`Status alterado para ${novoStatus}!`, 'success');
                 carregarAlunos();
                 carregarEstatisticas();
             } catch (e) {
-                alert('Erro ao alterar status.');
+                mostrarToast('Erro ao alterar status.', 'error');
                 console.error(e);
             }
         }
 
-        function entrarComoAluno(id) {
-            localStorage.setItem('admin_visualizando', id);
-            window.location.href = '/index.html?admin_view=' + id;
+        // ============================================================
+        // MODAL DE EDIÇÃO (NOVO)
+        // ============================================================
+        async function abrirModalEditar(id) {
+            try {
+                const alunos = await supabaseRequest(`alunos?id=eq.${id}&select=*`);
+                if (alunos && alunos.length > 0) {
+                    const a = alunos[0];
+                    document.getElementById('editId').value = id;
+                    document.getElementById('editNome').value = a.nome || '';
+                    document.getElementById('editEmail').value = a.email || '';
+                    document.getElementById('editAcessoVideos').value = a.acesso_videos ? 'true' : 'false';
+                    document.getElementById('editStatus').value = a.status || 'Ativo';
+                    document.getElementById('modalEditar').classList.add('active');
+                }
+            } catch (e) {
+                console.error(e);
+                mostrarToast('Erro ao carregar dados para edição.', 'error');
+            }
         }
 
-        function editarAluno(id) {
-            alert('Funcionalidade de edição em breve. ID: ' + id);
+        function fecharModal() {
+            document.getElementById('modalEditar').classList.remove('active');
         }
 
-        // ===== ADICIONAR ALUNO (VERSÃO CORRIGIDA) =====
+        document.getElementById('formEditarAluno').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const nome = document.getElementById('editNome').value.trim();
+            const email = document.getElementById('editEmail').value.trim();
+            const acesso_videos = document.getElementById('editAcessoVideos').value === 'true';
+            const status = document.getElementById('editStatus').value;
+
+            if (!nome) {
+                mostrarToast('Nome é obrigatório.', 'error');
+                return;
+            }
+
+            try {
+                await supabaseRequest(`alunos?id=eq.${id}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ nome, email, acesso_videos, status })
+                });
+                mostrarToast('Aluno atualizado com sucesso!', 'success');
+                fecharModal();
+                carregarAlunos();
+                carregarEstatisticas();
+            } catch (e) {
+                console.error(e);
+                mostrarToast('Erro ao atualizar aluno.', 'error');
+            }
+        });
+
+        // Fechar modal ao clicar fora
+        document.getElementById('modalEditar').addEventListener('click', function(e) {
+            if (e.target === this) fecharModal();
+        });
+
+        // ============================================================
+        // ADICIONAR ALUNO
+        // ============================================================
         document.getElementById('formAdicionarAluno').addEventListener('submit', async function(e) {
             e.preventDefault();
             const nome = document.getElementById('novoNome').value.trim();
@@ -399,59 +626,50 @@
             }
 
             try {
-                // 1. Desativa o botão para evitar múltiplos cliques
                 const btn = this.querySelector('button[type="submit"]');
                 btn.disabled = true;
                 btn.innerHTML = '⏳ A adicionar...';
 
-                // 2. Faz a requisição para a API
                 const response = await fetch('/api/alunos', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        nome: nome,
-                        email: email,
-                        codigo: codigo,
-                        senha: senha,
+                        nome, email, codigo, senha,
                         tipo: 'aluno',
                         status: 'Ativo',
                         acesso_videos: true
                     })
                 });
 
-                // 3. Verifica se a resposta foi bem-sucedida
                 if (!response.ok) {
                     const errorText = await response.text();
                     throw new Error(`Erro ${response.status}: ${errorText}`);
                 }
 
-                // 4. Tenta ler a resposta como JSON
                 const data = await response.json();
-
-                // 5. Verifica se a resposta contém os dados esperados
                 if (data && data.length > 0) {
-                    msg.innerHTML = `<span style="color:#2ed573;">✅ Aluno adicionado com sucesso! Código: <strong>${codigo}</strong> | Senha: <strong>${senha}</strong></span>`;
+                    msg.innerHTML = `<span style="color:#2ed573;">✅ Aluno adicionado! Código: <strong>${codigo}</strong> | Senha: <strong>${senha}</strong></span>`;
+                    mostrarToast(`Aluno ${nome} adicionado!`, 'success');
                     document.getElementById('formAdicionarAluno').reset();
                     carregarAlunos();
                     carregarEstatisticas();
                 } else {
                     msg.innerHTML = '<span style="color:#ff4757;">❌ Erro ao adicionar aluno. Resposta inesperada.</span>';
                 }
-
             } catch (error) {
                 console.error('Erro detalhado:', error);
                 msg.innerHTML = `<span style="color:#ff4757;">❌ Erro: ${error.message}</span>`;
+                mostrarToast('Erro ao adicionar aluno.', 'error');
             } finally {
-                // Reativa o botão
                 const btn = this.querySelector('button[type="submit"]');
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-plus"></i> Adicionar Aluno';
             }
         });
 
-        // ===== MENSAGENS =====
+        // ============================================================
+        // MENSAGENS
+        // ============================================================
         document.getElementById('tipoMensagem').addEventListener('change', function() {
             const grupo = document.getElementById('grupoAlunoIndividual');
             if (this.value === 'individual') {
@@ -508,7 +726,9 @@
             msg.innerHTML = '<span style="color:#2ed573;">✅ Mensagem preparada! O WhatsApp será aberto.</span>';
         });
 
-        // ===== PEDIDOS PENDENTES =====
+        // ============================================================
+        // PEDIDOS PENDENTES
+        // ============================================================
         async function carregarPedidos() {
             try {
                 const alunos = await supabaseRequest('alunos?select=*');
@@ -544,11 +764,12 @@
                     method: 'PATCH',
                     body: JSON.stringify(updates)
                 });
+                mostrarToast('Pedido aprovado!', 'success');
                 carregarPedidos();
                 carregarAlunos();
                 carregarEstatisticas();
             } catch (e) {
-                alert('Erro ao aprovar pedido.');
+                mostrarToast('Erro ao aprovar pedido.', 'error');
                 console.error(e);
             }
         }
@@ -559,14 +780,17 @@
                     method: 'PATCH',
                     body: JSON.stringify({ nome_pendente: null, senha_pendente: null })
                 });
+                mostrarToast('Pedido recusado.', 'info');
                 carregarPedidos();
             } catch (e) {
-                alert('Erro ao recusar pedido.');
+                mostrarToast('Erro ao recusar pedido.', 'error');
                 console.error(e);
             }
         }
 
-        // ===== AVALIAÇÕES =====
+        // ============================================================
+        // AVALIAÇÕES
+        // ============================================================
         async function carregarAvaliacoes() {
             try {
                 const alunos = await supabaseRequest('alunos?select=*');
@@ -589,7 +813,9 @@
             }
         }
 
-        // ===== NAVEGAÇÃO DAS ABAS =====
+        // ============================================================
+        // NAVEGAÇÃO DAS ABAS
+        // ============================================================
         const tabs = document.querySelectorAll('[data-tab]');
         const contents = {
             'admin-dashboard': document.getElementById('admin-dashboard'),
@@ -639,8 +865,20 @@
             if (contents[tab]) activateTab(tab);
         });
 
-        abrirTabPorUrl();
-    </script>
+        // ============================================================
+        // VERIFICAÇÃO DE SESSÃO DO ADMIN
+        // ============================================================
+        (function verificarAdmin() {
+            const tipo = localStorage.getItem('aluno_tipo');
+            const codigo = localStorage.getItem('aluno_codigo');
+            if (!codigo || tipo !== 'admin') {
+                window.location.href = '/login.html';
+            }
+        })();
 
+        // Inicializar
+        abrirTabPorUrl();
+        console.log('✅ Painel Admin carregado com sucesso!');
+    </script>
 </body>
 </html>
