@@ -224,7 +224,7 @@
             color: #ff6b6b;
         }
 
-        /* ===== NOVO: BADGE DE ACESSO ===== */
+        /* ===== BADGE DE ACESSO ===== */
         .acesso-badge {
             display: inline-block;
             padding: 0.2rem 0.8rem;
@@ -420,11 +420,49 @@
 
         .rating-text { text-align: center; font-size: 0.85rem; color: #aaa; }
 
-        /* Perfil */
+        /* Perfil - Campos editáveis */
         .perfil-info { margin: 0.5rem 0; }
-        .perfil-info label { color: #0ff; font-weight: 600; display: block; font-size: 0.8rem; }
+        .perfil-info label { color: #0ff; font-weight: 600; display: block; font-size: 0.8rem; margin-bottom: 0.2rem; }
         .perfil-info p { color: #fff; background: rgba(0,0,0,0.3); padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid rgba(0,255,255,0.1); }
         .perfil-info .codigo { color: #0ff; font-family: monospace; }
+        
+        .perfil-input-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .perfil-input-group input {
+            flex: 1;
+            padding: 0.5rem 0.8rem;
+            border-radius: 8px;
+            border: 1px solid rgba(0,255,255,0.2);
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .perfil-input-group input:focus {
+            border-color: #0ff;
+            box-shadow: 0 0 10px rgba(0,255,255,0.2);
+        }
+        .perfil-input-group .btn-salvar {
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            border: 1px solid #2ed573;
+            background: rgba(46, 213, 115, 0.1);
+            color: #2ed573;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+        .perfil-input-group .btn-salvar:hover {
+            background: #2ed573;
+            color: #000;
+            box-shadow: 0 0 20px rgba(46, 213, 115, 0.4);
+        }
+
         .perfil-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
         .perfil-actions .btn-admin {
             background: rgba(0, 255, 255, 0.1);
@@ -438,7 +476,7 @@
         }
         .perfil-actions .btn-admin:hover { background: #0ff; color: #000; box-shadow: 0 0 15px #0ff; }
 
-        /* ===== NOVO: TOAST ===== */
+        /* ===== TOAST ===== */
         .toast {
             position: fixed;
             bottom: 30px;
@@ -483,6 +521,8 @@
             .hero-content h1 { font-size: 1.8rem; }
             .grid-cards { grid-template-columns: 1fr; }
             .materiais-grid, .artigos-grid { grid-template-columns: 1fr; }
+            .perfil-input-group { flex-direction: column; }
+            .perfil-input-group .btn-salvar { width: 100%; }
         }
 
         @media (max-width: 480px) {
@@ -495,17 +535,15 @@
 </head>
 <body>
     <!-- ============================================================ -->
-    <!-- 1. LÓGICA DE SESSÃO (MELHORADA)                              -->
+    <!-- 1. LÓGICA DE SESSÃO                                          -->
     <!-- ============================================================ -->
     <script>
-        // Verificação inicial de sessão - redireciona se não estiver logado
         (function verificarSessao() {
             const codigo = localStorage.getItem('aluno_codigo');
             if (!codigo) {
                 window.location.href = '/login.html';
                 return;
             }
-            // Guardar para uso global
             window.alunoCodigo = codigo;
             window.alunoNome = localStorage.getItem('aluno_nome') || 'Aluno';
             window.alunoTipo = localStorage.getItem('aluno_tipo') || 'aluno';
@@ -514,7 +552,7 @@
     </script>
 
     <!-- ============================================================ -->
-    <!-- NAVEGAÇÃO (MANTIDA)                                           -->
+    <!-- NAVEGAÇÃO                                                    -->
     <!-- ============================================================ -->
     <nav class="glass-nav">
         <div class="logo">
@@ -542,7 +580,7 @@
     </nav>
 
     <!-- ============================================================ -->
-    <!-- CONTEÚDO DAS ABAS (TODO MANTIDO)                             -->
+    <!-- CONTEÚDO DAS ABAS                                            -->
     <!-- ============================================================ -->
     
     <!-- ==================== ABA MENU ==================== -->
@@ -569,7 +607,6 @@
             </div>
             <div id="lista-aulas" class="grid-cards"></div>
 
-            <!-- Formulário Newsletter -->
             <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #0ff; text-align: center;">
                 <h3 style="color: #0ff; font-size: 1.1rem;">📬 Receba novidades por e-mail</h3>
                 <p style="font-size: 0.85rem; color: #ccc;">Inscreva-se para ser avisado sempre que uma nova aula for publicada!</p>
@@ -691,31 +728,76 @@
         </main>
     </div>
 
-    <!-- ==================== ABA PERFIL ==================== -->
+    <!-- ==================== ABA PERFIL (EDITÁVEL) ==================== -->
     <div id="perfil" class="tab-content">
         <main class="container">
             <div class="glass-card" style="max-width:600px;">
                 <h2 style="color: #0ff; text-align:center;"><i class="fas fa-user-circle"></i> Meu Perfil</h2>
                 <div id="perfilInfo" style="margin-top: 1.5rem;">
+                    
+                    <!-- NOME (editável) -->
                     <div class="perfil-info">
                         <label>👤 Nome</label>
-                        <p id="perfilNome">Carregando...</p>
+                        <div class="perfil-input-group">
+                            <input type="text" id="perfilNome" value="Carregando...">
+                            <button class="btn-salvar" onclick="atualizarNome()">
+                                <i class="fas fa-save"></i> Salvar
+                            </button>
+                        </div>
                     </div>
+
+                    <!-- EMAIL (editável) -->
                     <div class="perfil-info">
                         <label>📧 Email</label>
-                        <p id="perfilEmail">Carregando...</p>
+                        <div class="perfil-input-group">
+                            <input type="email" id="perfilEmail" value="Carregando...">
+                            <button class="btn-salvar" onclick="atualizarEmail()">
+                                <i class="fas fa-save"></i> Salvar
+                            </button>
+                        </div>
                     </div>
+
+                    <!-- CÓDIGO (apenas visualização) -->
                     <div class="perfil-info">
                         <label>🔑 Código de Acesso</label>
                         <p class="codigo" id="perfilCodigo">Carregando...</p>
                     </div>
+
+                    <!-- TIPO (apenas visualização) -->
                     <div class="perfil-info">
                         <label>📊 Tipo</label>
                         <p id="perfilTipo">Carregando...</p>
                     </div>
+
+                    <!-- ACESSO A VÍDEOS (apenas visualização) -->
                     <div class="perfil-info">
                         <label>🎥 Acesso a Vídeos</label>
                         <p id="perfilAcessoVideos">Carregando...</p>
+                    </div>
+
+                    <!-- ===== ALTERAR SENHA ===== -->
+                    <div style="margin-top: 1.5rem; border-top: 1px solid rgba(0,255,255,0.2); padding-top: 1.5rem;">
+                        <h3 style="color: #0ff;"><i class="fas fa-key"></i> Alterar Senha</h3>
+                        
+                        <div class="perfil-info">
+                            <label>Nova Senha</label>
+                            <input type="password" id="novaSenha" placeholder="Digite a nova senha (mínimo 6 caracteres)" 
+                                   style="width:100%; padding:0.5rem; border-radius:8px; 
+                                          border:1px solid rgba(0,255,255,0.2); 
+                                          background:rgba(0,0,0,0.3); color:#fff;">
+                        </div>
+                        
+                        <div class="perfil-info">
+                            <label>Confirmar Senha</label>
+                            <input type="password" id="confirmarSenha" placeholder="Confirme a nova senha" 
+                                   style="width:100%; padding:0.5rem; border-radius:8px; 
+                                          border:1px solid rgba(0,255,255,0.2); 
+                                          background:rgba(0,0,0,0.3); color:#fff;">
+                        </div>
+                        
+                        <button onclick="alterarSenha()" class="btn-admin" style="width:100%; margin-top:0.5rem; padding:0.7rem;">
+                            <i class="fas fa-key"></i> Alterar Senha
+                        </button>
                     </div>
                 </div>
 
@@ -733,7 +815,7 @@
                     <div id="avaliacaoStatus" class="rating-text">Nenhuma avaliação ainda.</div>
                 </div>
 
-                <!-- ===== AÇÕES ===== -->
+                <!-- ===== AÇÕES ADICIONAIS ===== -->
                 <div class="perfil-actions">
                     <button class="btn-admin" onclick="pedirAlteracaoNome()"><i class="fas fa-edit"></i> Pedir Alteração de Nome</button>
                     <button class="btn-admin" onclick="pedirAlteracaoSenha()"><i class="fas fa-key"></i> Pedir Alteração de Senha</button>
@@ -779,10 +861,10 @@
         let alunoNome = localStorage.getItem('aluno_nome') || 'Aluno';
         let alunoTipo = localStorage.getItem('aluno_tipo') || 'aluno';
         let alunoEmail = localStorage.getItem('aluno_email') || '';
-        let acessoVideos = false; // Será atualizado pela API
+        let acessoVideos = false;
 
         // ============================================================
-        // FUNÇÃO PARA MOSTRAR TOAST (MELHORADA)
+        // TOAST
         // ============================================================
         function mostrarToast(mensagem, tipo = 'info') {
             const toast = document.createElement('div');
@@ -808,109 +890,196 @@
             window.location.href = '/login.html';
         }
 
+        // ============================================================
+        // CARREGAR PERFIL (SUPABASE DIRETO)
+        // ============================================================
         async function carregarPerfilAPI() {
-    try {
-        // Buscar diretamente do Supabase usando o código do aluno
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/alunos?select=*&codigo=eq.${alunoCodigo}`, {
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-            }
-        });
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/alunos?select=*&codigo=eq.${alunoCodigo}`, {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    }
+                });
 
-        if (!response.ok) {
-            throw new Error(`Erro ao buscar perfil: ${response.status}`);
-        }
-
-        const data = await response.json();
-        
-        // Verificar se encontrou o aluno
-        if (data && data.length > 0) {
-            const aluno = data[0];
-            
-            // Atualizar variáveis globais
-            alunoNome = aluno.nome || alunoNome;
-            alunoEmail = aluno.email || alunoEmail;
-            alunoTipo = aluno.tipo || alunoTipo;
-            acessoVideos = aluno.acesso_videos || false;
-
-            // Atualizar localStorage
-            localStorage.setItem('aluno_nome', alunoNome);
-            localStorage.setItem('aluno_email', alunoEmail);
-            localStorage.setItem('aluno_tipo', alunoTipo);
-            localStorage.setItem('acesso_videos', acessoVideos ? 'true' : 'false');
-
-            // ===== PREENCHER CAMPOS DO PERFIL =====
-            // Nome (editável)
-            const nomeInput = document.getElementById('perfilNome');
-            if (nomeInput) nomeInput.value = alunoNome;
-
-            // Email (editável)
-            const emailInput = document.getElementById('perfilEmail');
-            if (emailInput) emailInput.value = alunoEmail || '';
-
-            // Código (apenas visualização)
-            const codigoEl = document.getElementById('perfilCodigo');
-            if (codigoEl) codigoEl.textContent = alunoCodigo;
-
-            // Tipo (apenas visualização)
-            const tipoEl = document.getElementById('perfilTipo');
-            if (tipoEl) tipoEl.textContent = alunoTipo === 'admin' ? 'Administrador' : 'Aluno';
-
-            // Acesso a Vídeos (apenas visualização)
-            const acessoEl = document.getElementById('perfilAcessoVideos');
-            if (acessoEl) {
-                acessoEl.textContent = acessoVideos ? '✅ Liberado' : '🔒 Bloqueado';
-                acessoEl.style.color = acessoVideos ? '#2ed573' : '#ff4757';
-            }
-
-            // Atualizar nome na navbar
-            const nomeUsuario = document.getElementById('nomeUsuario');
-            if (nomeUsuario) nomeUsuario.textContent = alunoNome;
-
-            // Badge de acesso na navbar
-            const statusBadge = document.getElementById('statusAcesso');
-            if (statusBadge) {
-                if (acessoVideos) {
-                    statusBadge.textContent = '✅ Vídeos liberados';
-                    statusBadge.style.background = 'rgba(46, 213, 115, 0.2)';
-                    statusBadge.style.color = '#2ed573';
-                } else {
-                    statusBadge.textContent = '🔒 Acesso restrito';
-                    statusBadge.style.background = 'rgba(255, 71, 87, 0.2)';
-                    statusBadge.style.color = '#ff4757';
+                if (!response.ok) {
+                    throw new Error(`Erro ao buscar perfil: ${response.status}`);
                 }
+
+                const data = await response.json();
+                
+                if (data && data.length > 0) {
+                    const aluno = data[0];
+                    
+                    alunoNome = aluno.nome || alunoNome;
+                    alunoEmail = aluno.email || alunoEmail;
+                    alunoTipo = aluno.tipo || alunoTipo;
+                    acessoVideos = aluno.acesso_videos || false;
+
+                    localStorage.setItem('aluno_nome', alunoNome);
+                    localStorage.setItem('aluno_email', alunoEmail);
+                    localStorage.setItem('aluno_tipo', alunoTipo);
+                    localStorage.setItem('acesso_videos', acessoVideos ? 'true' : 'false');
+
+                    // Preencher campos do perfil
+                    document.getElementById('perfilNome').value = alunoNome;
+                    document.getElementById('perfilEmail').value = alunoEmail || '';
+                    document.getElementById('perfilCodigo').textContent = alunoCodigo;
+                    document.getElementById('perfilTipo').textContent = alunoTipo === 'admin' ? 'Administrador' : 'Aluno';
+                    
+                    const acessoEl = document.getElementById('perfilAcessoVideos');
+                    acessoEl.textContent = acessoVideos ? '✅ Liberado' : '🔒 Bloqueado';
+                    acessoEl.style.color = acessoVideos ? '#2ed573' : '#ff4757';
+
+                    document.getElementById('nomeUsuario').textContent = alunoNome;
+
+                    const statusBadge = document.getElementById('statusAcesso');
+                    if (acessoVideos) {
+                        statusBadge.textContent = '✅ Vídeos liberados';
+                        statusBadge.style.background = 'rgba(46, 213, 115, 0.2)';
+                        statusBadge.style.color = '#2ed573';
+                    } else {
+                        statusBadge.textContent = '🔒 Acesso restrito';
+                        statusBadge.style.background = 'rgba(255, 71, 87, 0.2)';
+                        statusBadge.style.color = '#ff4757';
+                    }
+
+                    document.getElementById('linkAdmin').style.display = alunoTipo === 'admin' ? 'inline-block' : 'none';
+
+                    renderizarAulas();
+                    await carregarAvaliacao();
+
+                    return true;
+                } else {
+                    throw new Error('Aluno não encontrado');
+                }
+            } catch (error) {
+                console.error('Erro ao carregar perfil:', error);
+                mostrarToast('Erro ao carregar dados do perfil.', 'error');
+                acessoVideos = localStorage.getItem('acesso_videos') === 'true';
+                document.getElementById('nomeUsuario').textContent = localStorage.getItem('aluno_nome') || 'Aluno';
+                return false;
             }
-
-            // Mostrar link admin se for admin
-            const linkAdmin = document.getElementById('linkAdmin');
-            if (linkAdmin) {
-                linkAdmin.style.display = alunoTipo === 'admin' ? 'inline-block' : 'none';
-            }
-
-            // Renderizar aulas com o novo acesso
-            renderizarAulas();
-
-            // Carregar avaliação
-            await carregarAvaliacao();
-
-            return true;
-        } else {
-            throw new Error('Aluno não encontrado');
         }
-    } catch (error) {
-        console.error('Erro ao carregar perfil:', error);
-        mostrarToast('Erro ao carregar dados do perfil. Tente recarregar.', 'error');
-        
-        // Fallback: usar dados do localStorage
-        acessoVideos = localStorage.getItem('acesso_videos') === 'true';
-        document.getElementById('nomeUsuario').textContent = localStorage.getItem('aluno_nome') || 'Aluno';
-        return false;
-    }
-}
 
         // ============================================================
-        // FUNÇÕES DE NAVEGAÇÃO (MANTIDAS)
+        // ATUALIZAR NOME
+        // ============================================================
+        async function atualizarNome() {
+            const novoNome = document.getElementById('perfilNome').value.trim();
+            
+            if (!novoNome || novoNome.length < 3) {
+                mostrarToast('O nome deve ter pelo menos 3 caracteres.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/alunos?codigo=eq.${alunoCodigo}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ nome: novoNome })
+                });
+
+                if (!response.ok) throw new Error('Erro ao atualizar nome');
+
+                localStorage.setItem('aluno_nome', novoNome);
+                alunoNome = novoNome;
+                document.getElementById('nomeUsuario').textContent = novoNome;
+                document.getElementById('perfilNome').value = novoNome;
+
+                mostrarToast('✅ Nome atualizado com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro ao atualizar nome:', error);
+                mostrarToast('❌ Erro ao atualizar nome.', 'error');
+            }
+        }
+
+        // ============================================================
+        // ATUALIZAR EMAIL
+        // ============================================================
+        async function atualizarEmail() {
+            const novoEmail = document.getElementById('perfilEmail').value.trim();
+            
+            if (!novoEmail || !novoEmail.includes('@') || !novoEmail.includes('.')) {
+                mostrarToast('Por favor, insira um email válido.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/alunos?codigo=eq.${alunoCodigo}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: novoEmail })
+                });
+
+                if (!response.ok) throw new Error('Erro ao atualizar email');
+
+                localStorage.setItem('aluno_email', novoEmail);
+                alunoEmail = novoEmail;
+                document.getElementById('perfilEmail').value = novoEmail;
+
+                mostrarToast('✅ Email atualizado com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro ao atualizar email:', error);
+                mostrarToast('❌ Erro ao atualizar email.', 'error');
+            }
+        }
+
+        // ============================================================
+        // ALTERAR SENHA
+        // ============================================================
+        async function alterarSenha() {
+            const novaSenha = document.getElementById('novaSenha').value;
+            const confirmarSenha = document.getElementById('confirmarSenha').value;
+            
+            if (!novaSenha || !confirmarSenha) {
+                mostrarToast('Preencha ambos os campos de senha.', 'error');
+                return;
+            }
+            
+            if (novaSenha.length < 6) {
+                mostrarToast('A senha deve ter pelo menos 6 caracteres.', 'error');
+                return;
+            }
+            
+            if (novaSenha !== confirmarSenha) {
+                mostrarToast('As senhas não coincidem.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/alunos?codigo=eq.${alunoCodigo}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ senha: novaSenha })
+                });
+
+                if (!response.ok) throw new Error('Erro ao alterar senha');
+
+                document.getElementById('novaSenha').value = '';
+                document.getElementById('confirmarSenha').value = '';
+
+                mostrarToast('✅ Senha alterada com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro ao alterar senha:', error);
+                mostrarToast('❌ Erro ao alterar senha.', 'error');
+            }
+        }
+
+        // ============================================================
+        // FUNÇÕES DE NAVEGAÇÃO
         // ============================================================
         const menuToggle = document.getElementById('menuToggle');
         const navLinks = document.getElementById('navLinks');
@@ -953,7 +1122,6 @@
                 btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
             });
             if (tabId === 'menu') {
-                // Recarregar perfil e aulas ao ir para o menu
                 carregarPerfilAPI().then(() => renderizarAulas());
             }
             if (tabId === 'perfil') {
@@ -985,7 +1153,6 @@
         }
 
         window.addEventListener('load', () => {
-            // Primeiro carregar perfil, depois renderizar
             carregarPerfilAPI().then(() => {
                 abrirAbaPorUrl();
                 renderizarTudo();
@@ -994,29 +1161,13 @@
         window.addEventListener('popstate', abrirAbaPorUrl);
 
         // ============================================================
-        // AULAS - RENDERIZAÇÃO COM CONTROLE DE ACESSO (MELHORADA)
+        // AULAS
         // ============================================================
         const aulas = [
-            {
-                titulo: "Função Somase e Somases | Relevantes",
-                descricao: "O tutorial explica como usar a função SOMASE para somar valores com uma condição...",
-                wistia_id: "53agck70yo"
-            },
-            {
-                titulo: "Função DATADIF no Excel",
-                descricao: "A função DATADIF é usada geralmente para achar a diferença de dias, anos e meses entre duas datas.",
-                wistia_id: "9p63xmu5aa"
-            },
-            {
-                titulo: "📉 Regras para calcular no Excel 01",
-                descricao: "Calcular no Excel é diferente de um cálculo normal, nesse vídeo você aprende como se calcula.",
-                wistia_id: "7jjeg312sa"
-            },
-            {
-                titulo: "📉 Regras para calcular no Excel 02",
-                descricao: "Acompanhe a parte 1 para entender a parte 2.",
-                wistia_id: "ee7r0ywltb"
-            }
+            { titulo: "Função Somase e Somases | Relevantes", descricao: "O tutorial explica como usar a função SOMASE para somar valores com uma condição...", wistia_id: "53agck70yo" },
+            { titulo: "Função DATADIF no Excel", descricao: "A função DATADIF é usada geralmente para achar a diferença de dias, anos e meses entre duas datas.", wistia_id: "9p63xmu5aa" },
+            { titulo: "📉 Regras para calcular no Excel 01", descricao: "Calcular no Excel é diferente de um cálculo normal, nesse vídeo você aprende como se calcula.", wistia_id: "7jjeg312sa" },
+            { titulo: "📉 Regras para calcular no Excel 02", descricao: "Acompanhe a parte 1 para entender a parte 2.", wistia_id: "ee7r0ywltb" }
         ];
 
         document.getElementById('totalAulas').textContent = aulas.length;
@@ -1051,7 +1202,6 @@
                                  <button class="btn-ler-mais" onclick="toggleDescricao(this)">Ler mais</button>`;
                 }
 
-                // ===== CONTROLE DE ACESSO A VÍDEOS =====
                 let videoHTML = '';
                 let badgeHTML = '';
                 if (acessoVideos) {
@@ -1088,7 +1238,7 @@
         }
 
         // ============================================================
-        // ARTIGOS (MANTIDO)
+        // ARTIGOS
         // ============================================================
         const artigos = [
             { titulo: "EXCEL AO", conteudo: "Plataforma de vídeos gratuitos de Excel, Word..., cujo objetivo é facilitar a aquisição de conhecimentos 24/24 horas." },
@@ -1126,7 +1276,7 @@
         }
 
         // ============================================================
-        // MATERIAIS (MANTIDO)
+        // MATERIAIS
         // ============================================================
         const materiais = [
             { titulo: "📥 Somase e Somases - Prática", descricao: "Material de apoio para praticar", download: "Somase e Somases.xlsx", tipo: "xlsx", imagem: "logo.png" },
@@ -1157,7 +1307,7 @@
         }
 
         // ============================================================
-        // DEPOIMENTOS (MANTIDO)
+        // DEPOIMENTOS
         // ============================================================
         const depoimentos = [
             { nome: "Exemplo (Pedro Morais)", texto: "Tenho aprendido bastante coisa com o formador Agostinho, estou adquirindo capacidades de usar o Excel para tarefas diárias, pessoais e profissionais!", estrelas: 5, curso: "Excel Básico-Intermediário", foto: "Agostinho Agt.jpg" }
@@ -1182,7 +1332,7 @@
         }
 
         // ============================================================
-        // LOJA (MANTIDO)
+        // LOJA
         // ============================================================
         const produtos = [
             { titulo: "ProfOpen", descricao: "Sistema para professores, serve para fazer cálculos de notas de um mapa de avaliações e mostrar resultados automáticos que levariam tempo para achar. Baixe e contacte-nos via WhatsApp para pagar e ter a senha.", preco: "KZ 3.000", link_pagamento: "PROFOpen.xlsb", imagem: "prof.png" }
@@ -1210,7 +1360,7 @@
         }
 
         // ============================================================
-        // AVALIAÇÃO (ESTRELAS) - MANTIDO
+        // AVALIAÇÃO
         // ============================================================
         let avaliacaoAtual = 0;
 
@@ -1269,7 +1419,7 @@
         });
 
         // ============================================================
-        // AÇÕES DO PERFIL (MANTIDAS)
+        // AÇÕES DO PERFIL (PEDIDOS)
         // ============================================================
         function pedirAlteracaoNome() {
             const novoNome = prompt('Digite o novo nome:');
@@ -1321,7 +1471,7 @@
         }
 
         // ============================================================
-        // FUNÇÃO PARA RENDERIZAR TUDO
+        // RENDERIZAR TUDO
         // ============================================================
         function renderizarTudo() {
             renderizarAulas();
@@ -1332,14 +1482,11 @@
         }
 
         // ============================================================
-        // EVENTOS DE BUSCA
+        // EVENTOS
         // ============================================================
         const buscaInput = document.getElementById('busca');
         if (buscaInput) buscaInput.addEventListener('input', (e) => renderizarAulas(e.target.value));
 
-        // ============================================================
-        // COPIAR IBAN
-        // ============================================================
         const copyBtn = document.getElementById('copyPix');
         if (copyBtn) {
             copyBtn.addEventListener('click', () => {
@@ -1363,7 +1510,7 @@
         }
 
         // ============================================================
-        // ANIMAÇÃO SCROLL (MANTIDA)
+        // ANIMAÇÃO SCROLL
         // ============================================================
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -1381,7 +1528,7 @@
         });
 
         // ============================================================
-        // LINK DIRETO PARA VÍDEO (#aula-...)
+        // LINK DIRETO PARA VÍDEO
         // ============================================================
         function abrirVideoDireto() {
             const hash = window.location.hash.substring(1);
@@ -1401,7 +1548,7 @@
         window.addEventListener('hashchange', abrirVideoDireto);
 
         // ============================================================
-        // LOG DE INICIALIZAÇÃO
+        // LOG
         // ============================================================
         console.log('✅ EXCEL AO carregado com sucesso!');
         console.log('👤 Aluno:', alunoNome, '(' + alunoTipo + ')');
