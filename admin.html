@@ -384,7 +384,7 @@
             alert('Funcionalidade de edição em breve. ID: ' + id);
         }
 
-        // ===== ADICIONAR ALUNO =====
+        // ===== ADICIONAR ALUNO (VERSÃO CORRIGIDA) =====
         document.getElementById('formAdicionarAluno').addEventListener('submit', async function(e) {
             e.preventDefault();
             const nome = document.getElementById('novoNome').value.trim();
@@ -399,8 +399,17 @@
             }
 
             try {
-                const result = await supabaseRequest('alunos', {
+                // 1. Desativa o botão para evitar múltiplos cliques
+                const btn = this.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.innerHTML = '⏳ A adicionar...';
+
+                // 2. Faz a requisição para a API
+                const response = await fetch('/api/alunos', {
                     method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
                     body: JSON.stringify({
                         nome: nome,
                         email: email,
@@ -408,22 +417,37 @@
                         senha: senha,
                         tipo: 'aluno',
                         status: 'Ativo',
-                        acesso_videos: true,
-                        mostrar_codigo: true
+                        acesso_videos: true
                     })
                 });
 
-                if (result && result.length > 0) {
+                // 3. Verifica se a resposta foi bem-sucedida
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Erro ${response.status}: ${errorText}`);
+                }
+
+                // 4. Tenta ler a resposta como JSON
+                const data = await response.json();
+
+                // 5. Verifica se a resposta contém os dados esperados
+                if (data && data.length > 0) {
                     msg.innerHTML = `<span style="color:#2ed573;">✅ Aluno adicionado com sucesso! Código: <strong>${codigo}</strong> | Senha: <strong>${senha}</strong></span>`;
                     document.getElementById('formAdicionarAluno').reset();
                     carregarAlunos();
                     carregarEstatisticas();
                 } else {
-                    msg.innerHTML = '<span style="color:#ff4757;">❌ Erro ao adicionar aluno.</span>';
+                    msg.innerHTML = '<span style="color:#ff4757;">❌ Erro ao adicionar aluno. Resposta inesperada.</span>';
                 }
-            } catch (e) {
-                msg.innerHTML = `<span style="color:#ff4757;">❌ Erro: ${e.message}</span>`;
-                console.error(e);
+
+            } catch (error) {
+                console.error('Erro detalhado:', error);
+                msg.innerHTML = `<span style="color:#ff4757;">❌ Erro: ${error.message}</span>`;
+            } finally {
+                // Reativa o botão
+                const btn = this.querySelector('button[type="submit"]');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-plus"></i> Adicionar Aluno';
             }
         });
 
