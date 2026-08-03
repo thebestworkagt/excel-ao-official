@@ -808,83 +808,106 @@
             window.location.href = '/login.html';
         }
 
-        // ============================================================
-        // CARREGAR PERFIL DA API (NOVO - CORAÇÃO DO SISTEMA)
-        // ============================================================
         async function carregarPerfilAPI() {
-    // Buscar diretamente do Supabase
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/alunos?select=*&codigo=eq.${alunoCodigo}`, {
-        headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-        }
-    });
-    const data = await response.json();
-    // Preencher os campos...
-}
-
-                if (data.success && data.aluno) {
-                    const aluno = data.aluno;
-
-                    // Atualizar variáveis
-                    alunoNome = aluno.nome || alunoNome;
-                    alunoEmail = aluno.email || alunoEmail;
-                    alunoTipo = aluno.tipo || alunoTipo;
-                    acessoVideos = aluno.acesso_videos || false;
-
-                    // Atualizar localStorage com dados frescos
-                    localStorage.setItem('aluno_nome', alunoNome);
-                    localStorage.setItem('aluno_email', alunoEmail);
-                    localStorage.setItem('aluno_tipo', alunoTipo);
-                    localStorage.setItem('acesso_videos', acessoVideos);
-
-                    // Atualizar UI
-                    document.getElementById('nomeUsuario').textContent = alunoNome;
-                    document.getElementById('perfilNome').textContent = alunoNome;
-                    document.getElementById('perfilEmail').textContent = alunoEmail || 'Não definido';
-                    document.getElementById('perfilCodigo').textContent = alunoCodigo;
-                    document.getElementById('perfilTipo').textContent = alunoTipo === 'admin' ? 'Administrador' : 'Aluno';
-                    document.getElementById('perfilAcessoVideos').textContent = acessoVideos ? '✅ Liberado' : '🔒 Bloqueado';
-                    document.getElementById('perfilAcessoVideos').style.color = acessoVideos ? '#2ed573' : '#ff4757';
-
-                    // Badge de acesso na navbar
-                    const statusBadge = document.getElementById('statusAcesso');
-                    if (acessoVideos) {
-                        statusBadge.textContent = '✅ Vídeos liberados';
-                        statusBadge.style.background = 'rgba(46, 213, 115, 0.2)';
-                        statusBadge.style.color = '#2ed573';
-                    } else {
-                        statusBadge.textContent = '🔒 Acesso restrito';
-                        statusBadge.style.background = 'rgba(255, 71, 87, 0.2)';
-                        statusBadge.style.color = '#ff4757';
-                    }
-
-                    // Mostrar link admin se for admin
-                    if (alunoTipo === 'admin') {
-                        document.getElementById('linkAdmin').style.display = 'inline-block';
-                    } else {
-                        document.getElementById('linkAdmin').style.display = 'none';
-                    }
-
-                    // Renderizar aulas (com o novo acesso)
-                    renderizarAulas();
-
-                    // Carregar avaliação
-                    await carregarAvaliacao();
-
-                    return true;
-                } else {
-                    throw new Error(data.message || 'Dados do perfil incompletos');
-                }
-            } catch (error) {
-                console.error('Erro ao carregar perfil:', error);
-                mostrarToast('Erro ao carregar dados do perfil. Tente recarregar.', 'error');
-                // Fallback: usar dados do localStorage
-                acessoVideos = localStorage.getItem('acesso_videos') === 'true';
-                document.getElementById('nomeUsuario').textContent = alunoNome;
-                return false;
+    try {
+        // Buscar diretamente do Supabase usando o código do aluno
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/alunos?select=*&codigo=eq.${alunoCodigo}`, {
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
             }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Erro ao buscar perfil: ${response.status}`);
         }
+
+        const data = await response.json();
+        
+        // Verificar se encontrou o aluno
+        if (data && data.length > 0) {
+            const aluno = data[0];
+            
+            // Atualizar variáveis globais
+            alunoNome = aluno.nome || alunoNome;
+            alunoEmail = aluno.email || alunoEmail;
+            alunoTipo = aluno.tipo || alunoTipo;
+            acessoVideos = aluno.acesso_videos || false;
+
+            // Atualizar localStorage
+            localStorage.setItem('aluno_nome', alunoNome);
+            localStorage.setItem('aluno_email', alunoEmail);
+            localStorage.setItem('aluno_tipo', alunoTipo);
+            localStorage.setItem('acesso_videos', acessoVideos ? 'true' : 'false');
+
+            // ===== PREENCHER CAMPOS DO PERFIL =====
+            // Nome (editável)
+            const nomeInput = document.getElementById('perfilNome');
+            if (nomeInput) nomeInput.value = alunoNome;
+
+            // Email (editável)
+            const emailInput = document.getElementById('perfilEmail');
+            if (emailInput) emailInput.value = alunoEmail || '';
+
+            // Código (apenas visualização)
+            const codigoEl = document.getElementById('perfilCodigo');
+            if (codigoEl) codigoEl.textContent = alunoCodigo;
+
+            // Tipo (apenas visualização)
+            const tipoEl = document.getElementById('perfilTipo');
+            if (tipoEl) tipoEl.textContent = alunoTipo === 'admin' ? 'Administrador' : 'Aluno';
+
+            // Acesso a Vídeos (apenas visualização)
+            const acessoEl = document.getElementById('perfilAcessoVideos');
+            if (acessoEl) {
+                acessoEl.textContent = acessoVideos ? '✅ Liberado' : '🔒 Bloqueado';
+                acessoEl.style.color = acessoVideos ? '#2ed573' : '#ff4757';
+            }
+
+            // Atualizar nome na navbar
+            const nomeUsuario = document.getElementById('nomeUsuario');
+            if (nomeUsuario) nomeUsuario.textContent = alunoNome;
+
+            // Badge de acesso na navbar
+            const statusBadge = document.getElementById('statusAcesso');
+            if (statusBadge) {
+                if (acessoVideos) {
+                    statusBadge.textContent = '✅ Vídeos liberados';
+                    statusBadge.style.background = 'rgba(46, 213, 115, 0.2)';
+                    statusBadge.style.color = '#2ed573';
+                } else {
+                    statusBadge.textContent = '🔒 Acesso restrito';
+                    statusBadge.style.background = 'rgba(255, 71, 87, 0.2)';
+                    statusBadge.style.color = '#ff4757';
+                }
+            }
+
+            // Mostrar link admin se for admin
+            const linkAdmin = document.getElementById('linkAdmin');
+            if (linkAdmin) {
+                linkAdmin.style.display = alunoTipo === 'admin' ? 'inline-block' : 'none';
+            }
+
+            // Renderizar aulas com o novo acesso
+            renderizarAulas();
+
+            // Carregar avaliação
+            await carregarAvaliacao();
+
+            return true;
+        } else {
+            throw new Error('Aluno não encontrado');
+        }
+    } catch (error) {
+        console.error('Erro ao carregar perfil:', error);
+        mostrarToast('Erro ao carregar dados do perfil. Tente recarregar.', 'error');
+        
+        // Fallback: usar dados do localStorage
+        acessoVideos = localStorage.getItem('acesso_videos') === 'true';
+        document.getElementById('nomeUsuario').textContent = localStorage.getItem('aluno_nome') || 'Aluno';
+        return false;
+    }
+}
 
         // ============================================================
         // FUNÇÕES DE NAVEGAÇÃO (MANTIDAS)
